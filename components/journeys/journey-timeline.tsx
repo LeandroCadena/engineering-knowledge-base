@@ -36,17 +36,14 @@ export function JourneyTimeline({ journey }: { journey: Journey }) {
                   );
                 })}
               </ul>
-              <SystemMap
-                diagram={diagramAtStep(journey, step.id)}
-                title={`Architecture after ${step.title}`}
-              />
+              <SystemMap diagram={diagramAtStep(journey, step.id)} title={step.diagram.title} />
               {step.codeFiles.length > 0 && (
                 <div className="journey-step-links journey-source-links">
                   <ul>
                     {step.codeFiles.map((file) => (
                       <li key={file.path}>
                         <a
-                          href={codeHref(journey, file.path)}
+                          href={codeHref(journey, file.path, file.line)}
                           target="_blank"
                           rel="noopener noreferrer"
                         >

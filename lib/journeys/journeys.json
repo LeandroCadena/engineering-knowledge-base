@@ -13,327 +13,6 @@
       "revision": "bb570bac995bc057fb783abb772dd518c693a5b2"
     },
     "references": [],
-    "diagram": {
-      "nodes": [
-        {
-          "id": "app",
-          "label": "Mobile application",
-          "detail": "React Native / Expo",
-          "introducedAt": "compose-the-app",
-          "x": 40,
-          "y": 40
-        },
-        {
-          "id": "domain",
-          "label": "Routine / workout model",
-          "detail": "Typed screens and records",
-          "introducedAt": "model-the-workout",
-          "x": 360,
-          "y": 40
-        },
-        {
-          "id": "database",
-          "label": "Local database",
-          "detail": "Expo SQLite",
-          "introducedAt": "store-local-data",
-          "x": 40,
-          "y": 180
-        },
-        {
-          "id": "editor",
-          "label": "Routine editor",
-          "detail": "Zustand snapshot",
-          "introducedAt": "save-an-edit",
-          "x": 360,
-          "y": 180
-        },
-        {
-          "id": "queue",
-          "label": "Pending operations",
-          "detail": "SQLite transaction intent",
-          "introducedAt": "save-an-edit",
-          "x": 680,
-          "y": 180
-        },
-        {
-          "id": "coordinator",
-          "label": "Sync coordinator",
-          "detail": "NetInfo / AppState",
-          "introducedAt": "schedule-sync",
-          "x": 40,
-          "y": 320
-        },
-        {
-          "id": "worker",
-          "label": "Routine sync worker",
-          "detail": "Claim and apply queued work",
-          "introducedAt": "schedule-sync",
-          "x": 360,
-          "y": 320
-        },
-        {
-          "id": "rpc",
-          "label": "Routine RPC",
-          "detail": "Supabase operation boundary",
-          "introducedAt": "apply-remotely",
-          "x": 680,
-          "y": 320
-        },
-        {
-          "id": "postgres",
-          "label": "Server data",
-          "detail": "PostgreSQL + receipts",
-          "introducedAt": "apply-remotely",
-          "x": 680,
-          "y": 460
-        },
-        {
-          "id": "recovery",
-          "label": "Recovery state",
-          "detail": "Retry / conflict snapshots",
-          "introducedAt": "recover-failures",
-          "x": 680,
-          "y": 600
-        },
-        {
-          "id": "auth",
-          "label": "Guest / account state",
-          "detail": "Supabase Auth",
-          "introducedAt": "support-guest-use",
-          "x": 40,
-          "y": 460
-        },
-        {
-          "id": "catalog",
-          "label": "Exercise catalog",
-          "detail": "Bundled JSON + cloud deltas",
-          "introducedAt": "deliver-the-catalog",
-          "x": 360,
-          "y": 460
-        },
-        {
-          "id": "tests",
-          "label": "Persistence tests",
-          "detail": "Jest / SQLite adapter",
-          "introducedAt": "verify-and-deliver",
-          "x": 40,
-          "y": 600
-        },
-        {
-          "id": "build",
-          "label": "Native build",
-          "detail": "Expo EAS profiles",
-          "introducedAt": "verify-and-deliver",
-          "x": 360,
-          "y": 600
-        }
-      ],
-      "edges": [
-        {
-          "id": "app-domain",
-          "source": "app",
-          "target": "domain",
-          "label": "Types",
-          "introducedAt": "model-the-workout",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 315,
-            "y": 65
-          }
-        },
-        {
-          "id": "app-db",
-          "source": "app",
-          "target": "database",
-          "label": "Open",
-          "introducedAt": "store-local-data",
-          "sourceSide": "bottom",
-          "targetSide": "top",
-          "labelPosition": {
-            "x": 196,
-            "y": 153
-          }
-        },
-        {
-          "id": "domain-editor",
-          "source": "domain",
-          "target": "editor",
-          "label": "Edit",
-          "introducedAt": "save-an-edit",
-          "sourceSide": "bottom",
-          "targetSide": "top",
-          "labelPosition": {
-            "x": 516,
-            "y": 153
-          }
-        },
-        {
-          "id": "editor-db",
-          "source": "editor",
-          "target": "database",
-          "label": "Save",
-          "introducedAt": "save-an-edit",
-          "sourceSide": "left",
-          "targetSide": "right",
-          "labelPosition": {
-            "x": 315,
-            "y": 205
-          }
-        },
-        {
-          "id": "editor-queue",
-          "source": "editor",
-          "target": "queue",
-          "label": "Enqueue",
-          "introducedAt": "save-an-edit",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 635,
-            "y": 205
-          }
-        },
-        {
-          "id": "coord-worker",
-          "source": "coordinator",
-          "target": "worker",
-          "label": "Drain",
-          "introducedAt": "schedule-sync",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 315,
-            "y": 345
-          }
-        },
-        {
-          "id": "queue-worker",
-          "source": "queue",
-          "target": "worker",
-          "label": "Claim",
-          "introducedAt": "schedule-sync",
-          "sourceSide": "bottom",
-          "targetSide": "top",
-          "via": [
-            {
-              "x": 800,
-              "y": 286
-            },
-            {
-              "x": 480,
-              "y": 286
-            }
-          ],
-          "labelPosition": {
-            "x": 635,
-            "y": 276
-          }
-        },
-        {
-          "id": "worker-rpc",
-          "source": "worker",
-          "target": "rpc",
-          "label": "Apply",
-          "introducedAt": "apply-remotely",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 635,
-            "y": 345
-          }
-        },
-        {
-          "id": "rpc-postgres",
-          "source": "rpc",
-          "target": "postgres",
-          "label": "Commit",
-          "introducedAt": "apply-remotely",
-          "sourceSide": "bottom",
-          "targetSide": "top",
-          "labelPosition": {
-            "x": 852,
-            "y": 433
-          }
-        },
-        {
-          "id": "worker-recovery",
-          "source": "worker",
-          "target": "recovery",
-          "label": "Recover",
-          "introducedAt": "recover-failures",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "via": [
-            {
-              "x": 635,
-              "y": 360
-            },
-            {
-              "x": 635,
-              "y": 640
-            }
-          ],
-          "labelPosition": {
-            "x": 635,
-            "y": 565
-          }
-        },
-        {
-          "id": "auth-coord",
-          "source": "auth",
-          "target": "coordinator",
-          "label": "Session",
-          "introducedAt": "support-guest-use",
-          "sourceSide": "top",
-          "targetSide": "bottom",
-          "labelPosition": {
-            "x": 213,
-            "y": 433
-          }
-        },
-        {
-          "id": "coord-catalog",
-          "source": "coordinator",
-          "target": "catalog",
-          "label": "Refresh",
-          "introducedAt": "deliver-the-catalog",
-          "sourceSide": "bottom",
-          "targetSide": "left",
-          "via": [
-            {
-              "x": 160,
-              "y": 420
-            },
-            {
-              "x": 306,
-              "y": 420
-            },
-            {
-              "x": 306,
-              "y": 500
-            }
-          ],
-          "labelPosition": {
-            "x": 252,
-            "y": 410
-          }
-        },
-        {
-          "id": "tests-build",
-          "source": "tests",
-          "target": "build",
-          "label": "Verify",
-          "introducedAt": "verify-and-deliver",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 315,
-            "y": 625
-          }
-        }
-      ]
-    },
     "steps": [
       {
         "id": "compose-the-app",
@@ -352,16 +31,126 @@
         ],
         "codeFiles": [
           {
-            "label": "Provider composition",
-            "path": "App.tsx"
+            "label": "Entry \u00b7 provider order",
+            "path": "App.tsx",
+            "line": 32
           },
           {
-            "label": "Storage readiness",
-            "path": "src/database/DatabaseProvider.tsx"
+            "label": "Caller \u00b7 startup effect and retry",
+            "path": "src/database/DatabaseProvider.tsx",
+            "line": 13
+          },
+          {
+            "label": "Execution \u00b7 shared initialization",
+            "path": "src/database/database.ts",
+            "line": 9
+          },
+          {
+            "label": "Check \u00b7 schema readiness",
+            "path": "src/database/databaseDiagnostics.ts",
+            "line": 4
           }
         ],
-        "need": "We need a mobile app whose screens can share account, language, theme and local-storage state, with a visible startup state while storage is prepared.",
-        "solution": "Compose React Native screens inside the providers in App.tsx. DatabaseProvider opens and verifies SQLite before rendering children, exposing loading, failure and retry states. Mount SyncCoordinator beside navigation so background coordination has an explicit owner."
+        "need": "The app must prepare local storage before account restoration, navigation or background synchronization can use it.",
+        "solution": "On mount, App.tsx renders DatabaseProvider inside the language and theme providers. Its effect awaits getDatabase(), then verifyDatabase(); only a ready result renders AuthProvider, SyncCoordinator and AppNavigator. Loading and failure render StartupScreen instead, with an explicit retry action. getDatabase shares one initialization promise so concurrent callers do not open separate connections; an initialization failure clears that promise for retry. This is an asynchronous startup gate, not a synchronous database call.",
+        "diagram": {
+          "title": "Prepare storage before rendering the app",
+          "nodes": [
+            {
+              "id": "provider",
+              "label": "DatabaseProvider",
+              "detail": "Device \u00b7 startup effect",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "connection",
+              "label": "Database initializer",
+              "detail": "getDatabase / shared promise",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite",
+              "detail": "Open, migrate and verify",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "app",
+              "label": "Account + screens",
+              "detail": "Render only after ready",
+              "kind": "client",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "provider",
+              "target": "connection",
+              "label": "1 \u00b7 await getDatabase()",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "connection",
+              "target": "sqlite",
+              "label": "2 \u00b7 open, migrate, verify",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "provider",
+              "target": "app",
+              "label": "3 \u00b7 ready: render children",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "connection",
+              "target": "provider",
+              "label": "Failure: startup retry",
+              "sourceSide": "top",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 480,
+                "y": 10
+              },
+              "via": [
+                {
+                  "x": 800,
+                  "y": 12
+                },
+                {
+                  "x": 160,
+                  "y": 12
+                }
+              ],
+              "style": "failure"
+            }
+          ]
+        }
       },
       {
         "id": "model-the-workout",
@@ -377,20 +166,134 @@
         ],
         "codeFiles": [
           {
-            "label": "Routine and exercise types",
-            "path": "src/types/routine.ts"
+            "label": "Caller \u00b7 Start action",
+            "path": "src/screens/RoutineDetailScreen.tsx",
+            "line": 87
           },
           {
-            "label": "Workout snapshots",
-            "path": "src/types/workout.ts"
+            "label": "Orchestration \u00b7 guard, create, navigate",
+            "path": "src/hooks/useRoutineDetail.ts",
+            "line": 467
           },
           {
-            "label": "Screen flow",
-            "path": "src/navigation/AppNavigator.tsx"
+            "label": "Branch \u00b7 guest or account persistence",
+            "path": "src/services/workoutService.ts",
+            "line": 40
+          },
+          {
+            "label": "Model \u00b7 execution records",
+            "path": "src/types/workout.ts",
+            "line": 1
           }
         ],
-        "need": "A planned routine and an executed workout must carry different information. Editing a template should preserve the meaning of an earlier workout.",
-        "solution": "Define separate TypeScript types for routines, exercises, sessions and sets. Workout exercise records include name snapshots. React Navigation connects routine editing, workout execution and the summary through distinct typed screens."
+        "need": "A routine is a reusable plan; a workout is one execution of that plan. Starting a session must not silently discard unsaved routine edits.",
+        "solution": "RoutineDetailScreen delegates Start to useRoutineDetail.startWorkout(). It blocks unsaved changes, checks for an active workout, then calls workoutService.createWorkoutSession(). The service creates a guest workout in SQLite; an authenticated account inserts a session through Supabase. After creation, navigation opens WorkoutSession with the returned ID. Routine and workout TypeScript types keep planned exercises separate from execution records and name snapshots. The guest and account paths differ here: the routine synchronization queue does not handle every workout operation.",
+        "diagram": {
+          "title": "Start a workout from a saved routine",
+          "nodes": [
+            {
+              "id": "screen",
+              "label": "Routine detail",
+              "detail": "Start action",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "service",
+              "label": "Workout service",
+              "detail": "Check active session first",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "local",
+              "label": "SQLite",
+              "detail": "Guest workout",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "remote",
+              "label": "Supabase",
+              "detail": "Account workout_sessions",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "session",
+              "label": "Workout screen",
+              "detail": "Navigate with session ID",
+              "kind": "client",
+              "x": 40,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "screen",
+              "target": "service",
+              "label": "1 \u00b7 saved routine: start",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "service",
+              "target": "local",
+              "label": "2a \u00b7 guest: create locally",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "service",
+              "target": "remote",
+              "label": "2b \u00b7 account: insert",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "screen",
+              "target": "session",
+              "label": "3 \u00b7 result: navigate",
+              "sourceSide": "left",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 120,
+                "y": 370
+              },
+              "via": [
+                {
+                  "x": 12,
+                  "y": 80
+                },
+                {
+                  "x": 12,
+                  "y": 440
+                }
+              ],
+              "style": "response"
+            }
+          ]
+        }
       },
       {
         "id": "store-local-data",
@@ -405,12 +308,126 @@
         ],
         "codeFiles": [
           {
-            "label": "Local schema and migrations",
-            "path": "src/database/migrations.ts"
+            "label": "Caller \u00b7 startup gate",
+            "path": "src/database/DatabaseProvider.tsx",
+            "line": 17
+          },
+          {
+            "label": "Invocation \u00b7 open then migrate",
+            "path": "src/database/database.ts",
+            "line": 20
+          },
+          {
+            "label": "Execution \u00b7 versioned transaction",
+            "path": "src/database/migrations.ts",
+            "line": 5
+          },
+          {
+            "label": "Consumer \u00b7 local repository",
+            "path": "src/database/repositories/routineRepository.ts",
+            "line": 41
           }
         ],
-        "need": "Routine data and pending changes must survive a restart and remain accessible when the network is unavailable.",
-        "solution": "Use Expo SQLite tables for routines, exercises, sets and sync operations. Enable foreign keys and use PRAGMA user_version to select migrations. Apply schema upgrades inside an exclusive transaction before screens access the database."
+        "need": "A newly installed or upgraded app needs the expected SQLite schema before repositories can read or write local data.",
+        "solution": "DatabaseProvider calls getDatabase(); initializeDatabase() awaits openDatabaseAsync() and runMigrations(db). The migration runner enables foreign keys, reads PRAGMA user_version and applies missing upgrades plus the new version inside withExclusiveTransactionAsync(). A matching version skips upgrades; a newer unsupported version fails startup. SQL failure rolls back the transaction, closes the failed connection and leaves the startup retry available. These are execAsync/getFirstAsync calls awaited in order, not Sync APIs: ordered completion is required, while asynchronous I/O avoids using blocking SQLite calls on the JavaScript thread.",
+        "diagram": {
+          "title": "Run migrations during database initialization",
+          "nodes": [
+            {
+              "id": "provider",
+              "label": "Startup provider",
+              "detail": "Await storage readiness",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "init",
+              "label": "Database initializer",
+              "detail": "openDatabaseAsync",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "migration",
+              "label": "Migration runner",
+              "detail": "PRAGMA / ordered upgrades",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "db",
+              "label": "SQLite",
+              "detail": "Schema + user_version",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "provider",
+              "target": "init",
+              "label": "1 \u00b7 getDatabase()",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "init",
+              "target": "migration",
+              "label": "2 \u00b7 await runMigrations",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "migration",
+              "target": "db",
+              "label": "3 \u00b7 exclusive transaction",
+              "sourceSide": "left",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            },
+            {
+              "id": "e3",
+              "source": "init",
+              "target": "provider",
+              "label": "4 \u00b7 ready, or retry on error",
+              "sourceSide": "top",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 480,
+                "y": 10
+              },
+              "via": [
+                {
+                  "x": 800,
+                  "y": 12
+                },
+                {
+                  "x": 160,
+                  "y": 12
+                }
+              ],
+              "style": "response"
+            }
+          ]
+        }
       },
       {
         "id": "save-an-edit",
@@ -429,16 +446,146 @@
         ],
         "codeFiles": [
           {
-            "label": "Editor snapshot and base version",
-            "path": "src/store/routineEditorStore.ts"
+            "label": "Caller \u00b7 Save action",
+            "path": "src/screens/RoutineDetailScreen.tsx",
+            "line": 134
           },
           {
-            "label": "Atomic local save",
-            "path": "src/database/repositories/routineRepository.ts"
+            "label": "Orchestration \u00b7 snapshot and UUID",
+            "path": "src/hooks/useRoutineDetail.ts",
+            "line": 389
+          },
+          {
+            "label": "Execution \u00b7 routine and queue transaction",
+            "path": "src/database/repositories/routineRepository.ts",
+            "line": 22
+          },
+          {
+            "label": "Queue write \u00b7 same transaction",
+            "path": "src/database/repositories/syncQueueRepository.ts",
+            "line": 39
           }
         ],
-        "need": "Saving an edit must preserve the routine and its pending sync intent together. Concurrent or stale edits must be detected before overwriting local state.",
-        "solution": "Keep the editor snapshot and base remote version in Zustand. saveLocalRoutine checks ownership and version expectations, then writes the routine and queued operation in one SQLite transaction. Consolidate a pending upsert only before its first attempt, preserving the identity of work that may already have reached the server."
+        "need": "Pressing Save must persist the edited routine and its upload intent together, while detecting an editor based on stale data.",
+        "solution": "RoutineDetailScreen calls useRoutineDetail.saveRoutineChanges(). The hook validates the name, snapshots Zustand state and awaits saveLocalRoutine() with a UUID and the editor\u2019s baseRemoteVersion. The repository uses getDatabase() and one exclusive SQLite transaction to check ownership/version, replace routine rows and enqueue the serialized snapshot. Only an unattempted pending upsert can be consolidated. Both writes commit together or roll back; the hook then updates the saved editor state without erasing newer edits. The Async SQLite calls are local I/O; the sync operation is durable data for later network synchronization, not an immediate upload.",
+        "diagram": {
+          "title": "Save locally and persist upload intent atomically",
+          "nodes": [
+            {
+              "id": "editor",
+              "label": "Routine editor",
+              "detail": "Save \u00b7 Zustand snapshot",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "hook",
+              "label": "useRoutineDetail",
+              "detail": "Validate / UUID / base version",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "repo",
+              "label": "Routine repository",
+              "detail": "saveLocalRoutine",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "db",
+              "label": "SQLite transaction",
+              "detail": "Routine + sync_operations",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "ui",
+              "label": "Editor state",
+              "detail": "Saved, or display error",
+              "kind": "client",
+              "x": 40,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "editor",
+              "target": "hook",
+              "label": "1 \u00b7 Save",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "hook",
+              "target": "repo",
+              "label": "2 \u00b7 await local save",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "repo",
+              "target": "db",
+              "label": "3 \u00b7 validate + write both",
+              "sourceSide": "left",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            },
+            {
+              "id": "e3",
+              "source": "hook",
+              "target": "ui",
+              "label": "4 \u00b7 commit: update editor",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 265.0
+              }
+            },
+            {
+              "id": "e4",
+              "source": "repo",
+              "target": "hook",
+              "label": "Stale version / rollback",
+              "sourceSide": "right",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 830,
+                "y": 176
+              },
+              "via": [
+                {
+                  "x": 940,
+                  "y": 260
+                },
+                {
+                  "x": 940,
+                  "y": 80
+                }
+              ],
+              "style": "failure"
+            }
+          ]
+        }
       },
       {
         "id": "schedule-sync",
@@ -457,16 +604,146 @@
         ],
         "codeFiles": [
           {
-            "label": "Connectivity and foreground scheduling",
-            "path": "src/sync/SyncCoordinator.tsx"
+            "label": "Caller \u00b7 session and event scheduling",
+            "path": "src/sync/SyncCoordinator.tsx",
+            "line": 37
           },
           {
-            "label": "Single-flight bounded drain",
-            "path": "src/services/sync/routineSyncQueueProcessor.ts"
+            "label": "Policy \u00b7 connectivity and intervals",
+            "path": "src/sync/syncPolicy.ts",
+            "line": 3
+          },
+          {
+            "label": "Execution \u00b7 bounded single-flight drain",
+            "path": "src/services/sync/routineSyncQueueProcessor.ts",
+            "line": 12
+          },
+          {
+            "label": "Consumer \u00b7 claim then send",
+            "path": "src/services/sync/routineSyncWorker.ts",
+            "line": 106
           }
         ],
-        "need": "Pending routine changes need a controlled opportunity to leave the device when an authenticated session, connectivity and foreground activity permit it.",
-        "solution": "Observe NetInfo and AppState in SyncCoordinator. Apply sync intervals and run one queue drain per user, bounded to 50 operations per pass. Recover interrupted operations once per JavaScript runtime so a foreground event cannot repeatedly reclaim an active request."
+        "need": "Pending routine operations should leave the device only when an authenticated session, internet access and foreground execution are available.",
+        "solution": "AuthProvider supplies the session to SyncCoordinator. Its effect listens to NetInfo and AppState and checks a 30-second timer; syncPolicy requires connected and internet-reachable state. When eligible, it awaits drainRoutineSyncQueue(userId), then remote deletions and initial hydration. The processor prevents concurrent drains per user, recovers interrupted work once per JavaScript runtime and invokes the worker at most 50 times per pass. The worker claims a SQLite queue row using a lease token before sending it. \u201cSync\u201d means local-to-remote synchronization here; these functions return promises and run asynchronously, not as a separate operating-system worker.",
+        "diagram": {
+          "title": "Drain eligible routine operations from the device",
+          "nodes": [
+            {
+              "id": "events",
+              "label": "Session + device events",
+              "detail": "NetInfo / AppState / timer",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "coord",
+              "label": "SyncCoordinator",
+              "detail": "Online + foreground gates",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "processor",
+              "label": "Queue processor",
+              "detail": "One drain / user, max 50",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "queue",
+              "label": "SQLite queue",
+              "detail": "Pending work + lease token",
+              "kind": "queue",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "worker",
+              "label": "Routine sync worker",
+              "detail": "Claimed snapshot \u2192 RPC",
+              "kind": "service",
+              "x": 40,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "events",
+              "target": "coord",
+              "label": "1 \u00b7 recheck eligibility",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "coord",
+              "target": "processor",
+              "label": "2 \u00b7 await drain",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "processor",
+              "target": "worker",
+              "label": "3 \u00b7 invoke one operation",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 355.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "worker",
+              "target": "queue",
+              "label": "4 \u00b7 read + lease claim",
+              "sourceSide": "top",
+              "targetSide": "bottom",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 355.0
+              }
+            },
+            {
+              "id": "e4",
+              "source": "coord",
+              "target": "events",
+              "label": "Offline / guest: defer",
+              "sourceSide": "top",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 480,
+                "y": 10
+              },
+              "via": [
+                {
+                  "x": 800,
+                  "y": 12
+                },
+                {
+                  "x": 160,
+                  "y": 12
+                }
+              ],
+              "style": "response"
+            }
+          ]
+        }
       },
       {
         "id": "apply-remotely",
@@ -482,16 +759,126 @@
         ],
         "codeFiles": [
           {
-            "label": "Typed RPC boundary",
-            "path": "src/services/sync/routineSyncRpcService.ts"
+            "label": "Caller \u00b7 claimed operation and acknowledgement",
+            "path": "src/services/sync/routineSyncWorker.ts",
+            "line": 106
           },
           {
-            "label": "Server validation, replay and transaction",
-            "path": "supabase/migrations/20261014003000_routine_sync_apply.sql"
+            "label": "Transport \u00b7 Supabase RPC",
+            "path": "src/services/sync/routineSyncRpcService.ts",
+            "line": 60
+          },
+          {
+            "label": "Server \u00b7 authenticated transaction",
+            "path": "supabase/migrations/20261014003000_routine_sync_apply.sql",
+            "line": 11
+          },
+          {
+            "label": "Local result \u00b7 lease-checked acknowledgement",
+            "path": "src/database/repositories/syncQueueRepository.ts",
+            "line": 492
           }
         ],
-        "need": "A retried request must retain its identity, and an older device version must be detected before replacing the server routine.",
-        "solution": "Call the Supabase RPC with the persisted operation ID, expected version and snapshot. PostgreSQL validates the authenticated owner, coordinates advisory and row locks, and commits the routine with its operation receipt. A replay returns the recorded version, while a mismatched version returns a conflict."
+        "need": "A retried routine upload must not apply twice, and an outdated edit must not overwrite a newer server version.",
+        "solution": "The worker passes the claimed operation ID, expected version and persisted payload to applyRoutineSyncOperation(). Its Supabase client calls apply_routine_sync_operation; the SQL function derives the user from auth.uid(), checks ownership and coordinates access with transaction locks. Routine writes and the operation receipt commit atomically. A repeated applied ID returns its recorded result; a stale version returns conflict. The worker acknowledges applied/already_applied in SQLite only while it owns the lease. The client adapter validates response shape and separates transport failures from other errors, so retry decisions stay in the worker.",
+        "diagram": {
+          "title": "Apply a routine operation across the device/cloud boundary",
+          "nodes": [
+            {
+              "id": "worker",
+              "label": "Device \u00b7 sync worker",
+              "detail": "Stable operation ID + version",
+              "kind": "service",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "rpc",
+              "label": "Cloud \u00b7 Supabase RPC",
+              "detail": "Authenticated SQL function",
+              "kind": "external",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "db",
+              "label": "Cloud \u00b7 PostgreSQL",
+              "detail": "Routine + operation receipt",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "queue",
+              "label": "Device \u00b7 SQLite queue",
+              "detail": "Lease-checked acknowledgement",
+              "kind": "queue",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "worker",
+              "target": "rpc",
+              "label": "1 \u00b7 apply_routine_sync_operation",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "rpc",
+              "target": "db",
+              "label": "2 \u00b7 lock, check, commit",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "rpc",
+              "target": "worker",
+              "label": "3 \u00b7 applied / replay / conflict",
+              "sourceSide": "top",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 480,
+                "y": 10
+              },
+              "via": [
+                {
+                  "x": 800,
+                  "y": 12
+                },
+                {
+                  "x": 160,
+                  "y": 12
+                }
+              ],
+              "style": "response"
+            },
+            {
+              "id": "e3",
+              "source": "worker",
+              "target": "queue",
+              "label": "4 \u00b7 applied: acknowledge",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 175.0
+              }
+            }
+          ]
+        }
       },
       {
         "id": "recover-failures",
@@ -507,12 +894,134 @@
         ],
         "codeFiles": [
           {
-            "label": "Retry and reconciliation outcomes",
-            "path": "src/services/sync/routineSyncWorker.ts"
+            "label": "Caller \u00b7 failure/result classification",
+            "path": "src/services/sync/routineSyncWorker.ts",
+            "line": 106
+          },
+          {
+            "label": "Execution \u00b7 delayed retry state",
+            "path": "src/database/repositories/syncQueueRepository.ts",
+            "line": 280
+          },
+          {
+            "label": "Recovery \u00b7 fetch and attach conflict",
+            "path": "src/services/sync/routineConflictSnapshotService.ts",
+            "line": 5
+          },
+          {
+            "label": "Trigger \u00b7 next eligible pass",
+            "path": "src/services/sync/routineSyncQueueProcessor.ts",
+            "line": 12
           }
         ],
-        "need": "A connection failure can leave an uncertain result. A conflicting remote edit also needs a recoverable outcome instead of silently overwriting either version.",
-        "solution": "The sync worker acknowledges only while it owns the operation lease. Retry confirmed transport failures with exponential backoff, a 30-second base and a five-attempt limit. Persist conflicts and retrieve their remote snapshot. Preserve unknown-version operations for reconciliation with their original identity."
+        "need": "An upload can lose its response or encounter a newer server edit. Preserve the original operation instead of treating every failure as a new write.",
+        "solution": "processOneRoutineSyncOperation() classifies the RPC result. Confirmed network failures call scheduleTransientSyncRetry() with 30s \u00d7 2^(attempt\u22121); the fifth attempt is not automatically rescheduled. SQLite retains the same operation ID and a future eligibility time. A version conflict is persisted before recoverRoutineConflictSnapshot() fetches a matching remote version and attaches its snapshot; it does not automatically merge edits. Unknown versions and non-retryable errors preserve failed work for reconciliation. Queue updates require the current lease token, preventing a late response from acknowledging someone else\u2019s claim.",
+        "diagram": {
+          "title": "Persist retries and retrieve conflicting remote state",
+          "nodes": [
+            {
+              "id": "worker",
+              "label": "Device \u00b7 sync worker",
+              "detail": "Classify RPC outcome",
+              "kind": "service",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "rpc",
+              "label": "Cloud \u00b7 routine API",
+              "detail": "Transport or version result",
+              "kind": "external",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "remote",
+              "label": "Cloud \u00b7 snapshot read",
+              "detail": "Fetch conflicting version",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "queue",
+              "label": "Device \u00b7 SQLite queue",
+              "detail": "Retry time / failed / conflict",
+              "kind": "queue",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "drain",
+              "label": "Next eligible drain",
+              "detail": "Reuse original operation ID",
+              "kind": "service",
+              "x": 40,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "worker",
+              "target": "rpc",
+              "label": "1 \u00b7 send persisted operation",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "worker",
+              "target": "queue",
+              "label": "2a \u00b7 persist retry / conflict",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "worker",
+              "target": "remote",
+              "label": "2b \u00b7 conflict: fetch snapshot",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "worker",
+              "target": "drain",
+              "label": "3 \u00b7 future eligible pass",
+              "sourceSide": "left",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 115,
+                "y": 370
+              },
+              "via": [
+                {
+                  "x": 12,
+                  "y": 80
+                },
+                {
+                  "x": 12,
+                  "y": 440
+                }
+              ],
+              "style": "response"
+            }
+          ]
+        }
       },
       {
         "id": "support-guest-use",
@@ -531,16 +1040,137 @@
         ],
         "codeFiles": [
           {
-            "label": "Guest and account lifecycle",
-            "path": "src/context/AuthContext.tsx"
+            "label": "Consumer \u00b7 guest navigation",
+            "path": "src/navigation/AppNavigator.tsx",
+            "line": 78
           },
           {
-            "label": "Attach guest-owned data",
-            "path": "src/database/guestAccount.ts"
+            "label": "Orchestration \u00b7 attach before publishing session",
+            "path": "src/context/AuthContext.tsx",
+            "line": 39
+          },
+          {
+            "label": "Execution \u00b7 ownership transaction",
+            "path": "src/database/guestAccount.ts",
+            "line": 5
           }
         ],
-        "need": "A person should be able to start locally before signing in, then attach their device data to an account.",
-        "solution": "Use the local guest identity through AuthContext and allow main navigation without a session. On sign-in, reassign guest routines, queued work, local workouts and preferences in a SQLite transaction. Routines then follow the existing sync path, while workout history and preferences retain their documented device-local behavior."
+        "need": "A user should be able to start without an account and later attach guest-owned data without exposing a partially reassigned local state.",
+        "solution": "AppNavigator renders the main screens after account restoration even without a session; AuthContext exposes local-guest as the user. If restoration fails, its startup action calls continueOffline() to apply a null session. On account restoration or sign-in, AuthProvider serializes applySession() and awaits attachGuestData(userId) before publishing the session. The helper reassigns local routines, pending operations and workouts and merges preferences inside one Async SQLite transaction. An attachment error leaves an account-link issue instead of advancing the session. Authenticated routine synchronization can then run; attachment itself does not upload local workout history or preferences.",
+        "diagram": {
+          "title": "Attach guest data before enabling account synchronization",
+          "nodes": [
+            {
+              "id": "login",
+              "label": "Login / guest entry",
+              "detail": "Continue offline or sign in",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "auth",
+              "label": "AuthProvider",
+              "detail": "Serialize session changes",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "supabase",
+              "label": "Supabase Auth",
+              "detail": "Restored / new session",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "local",
+              "label": "SQLite",
+              "detail": "Attach guest ownership",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "sync",
+              "label": "Account synchronization",
+              "detail": "Starts after session published",
+              "kind": "service",
+              "x": 40,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "login",
+              "target": "auth",
+              "label": "1 \u00b7 account / guest mode",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "auth",
+              "target": "supabase",
+              "label": "2 \u00b7 restore / authenticate",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "auth",
+              "target": "local",
+              "label": "3 \u00b7 await attachGuestData",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "auth",
+              "target": "sync",
+              "label": "4 \u00b7 publish committed session",
+              "sourceSide": "right",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 590,
+                "y": 532
+              },
+              "via": [
+                {
+                  "x": 940,
+                  "y": 80
+                },
+                {
+                  "x": 940,
+                  "y": 540
+                },
+                {
+                  "x": 290,
+                  "y": 540
+                },
+                {
+                  "x": 290,
+                  "y": 440
+                }
+              ],
+              "style": "response"
+            }
+          ]
+        }
       },
       {
         "id": "deliver-the-catalog",
@@ -559,16 +1189,148 @@
         ],
         "codeFiles": [
           {
-            "label": "Bundled exercises and cover paths",
-            "path": "src/database/bundledCatalog.ts"
+            "label": "Caller \u00b7 browsing and manual download",
+            "path": "src/screens/ExercisesScreen.tsx",
+            "line": 44
           },
           {
-            "label": "Incremental catalog synchronization",
-            "path": "src/services/catalogSyncService.ts"
+            "label": "Read path \u00b7 bundle or downloaded catalog",
+            "path": "src/services/exerciseService.ts",
+            "line": 31
+          },
+          {
+            "label": "Execution \u00b7 paginated remote synchronization",
+            "path": "src/services/catalogSyncService.ts",
+            "line": 27
+          },
+          {
+            "label": "Persistence \u00b7 page and version transaction",
+            "path": "src/database/catalogRepository.ts",
+            "line": 145
+          },
+          {
+            "label": "Automatic trigger \u00b7 foreground Wi-Fi",
+            "path": "src/sync/SyncCoordinator.tsx",
+            "line": 76
           }
         ],
-        "need": "Exercise metadata should be available before a successful catalog download, and later changes should update the local copy incrementally.",
-        "solution": "Bundle exercise metadata as JSON for local filtering and derive cover URLs from exercise IDs. The catalog service reads a local version, downloads changes toward a remote target version and applies them locally. Keep image download requirements explicit because bundled metadata alone does not cache remote covers."
+        "need": "Exercise browsing needs local metadata, while catalog updates and remotely hosted covers have different network requirements.",
+        "solution": "ExercisesScreen reads exerciseService: before a downloaded catalog version exists it uses bundled JSON; afterward it queries SQLite. Downloads call syncCatalog() manually, or through SyncCoordinator on authenticated foreground Wi-Fi. The service shares an active promise, captures get_catalog_version and fetches contiguous get_catalog_changes pages of at most 200 toward that target. catalogRepository commits each page and cursor together; notifyCatalogChanged() then prompts screens to reload. Failure preserves the last committed cursor. Cover URLs point to Supabase Storage; metadata persistence does not cache image bytes or guarantee offline covers.",
+        "diagram": {
+          "title": "Download catalog metadata and refresh local browsing",
+          "nodes": [
+            {
+              "id": "screen",
+              "label": "Exercises screen",
+              "detail": "Manual download / browse",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "service",
+              "label": "Catalog sync service",
+              "detail": "Shared promise / target version",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "cloud",
+              "label": "Supabase catalog RPCs",
+              "detail": "Version + changes, 200 / page",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "db",
+              "label": "Device \u00b7 SQLite catalog",
+              "detail": "Atomic page + cursor",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "read",
+              "label": "Exercise service",
+              "detail": "SQLite or bundled JSON",
+              "kind": "service",
+              "x": 40,
+              "y": 400
+            },
+            {
+              "id": "images",
+              "label": "Supabase Storage",
+              "detail": "Cover bytes fetched separately",
+              "kind": "external",
+              "x": 680,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "screen",
+              "target": "service",
+              "label": "1 \u00b7 syncCatalog()",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "service",
+              "target": "cloud",
+              "label": "2 \u00b7 fetch target + pages",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "service",
+              "target": "db",
+              "label": "3 \u00b7 validate + commit page",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "read",
+              "target": "db",
+              "label": "4 \u00b7 query downloaded catalog",
+              "sourceSide": "top",
+              "targetSide": "bottom",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 355.0
+              }
+            },
+            {
+              "id": "e4",
+              "source": "read",
+              "target": "images",
+              "label": "5 \u00b7 screen fetches cover URL",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 426
+              }
+            }
+          ]
+        }
       },
       {
         "id": "verify-and-deliver",
@@ -587,20 +1349,128 @@
         ],
         "codeFiles": [
           {
-            "label": "Routine save regression suite",
-            "path": "tests/routines/routineSave.integration.test.ts"
+            "label": "Entry \u00b7 Jest command",
+            "path": "package.json",
+            "line": 58
           },
           {
-            "label": "Guest-data integration coverage",
-            "path": "tests/guest/guestData.integration.test.ts"
+            "label": "Execution \u00b7 migrations and repository tests",
+            "path": "tests/routines/routineSave.integration.test.ts",
+            "line": 21
           },
           {
-            "label": "Native build profiles",
-            "path": "eas.json"
+            "label": "Adapter \u00b7 synchronous Node SQLite behind Async API",
+            "path": "tests/catalog/helpers/nodeSqliteAdapter.ts",
+            "line": 30
+          },
+          {
+            "label": "Coverage \u00b7 guest attachment",
+            "path": "tests/guest/guestData.integration.test.ts",
+            "line": 27
+          },
+          {
+            "label": "Delivery \u00b7 production profile",
+            "path": "eas.json",
+            "line": 14
           }
         ],
-        "need": "Before distributing a native build, we need evidence that local saves, account attachment and failure recovery preserve the expected data.",
-        "solution": "Run Jest integration cases against the SQLite test adapter for save regressions, rollback and version conflicts, plus guest-data attachment. Use EAS development, preview and production profiles to prepare native builds, including the production environment and version increments. Store review and release approval follow that build preparation."
+        "need": "Persistence needs regression tests before a native release, but a Node test result must not be mistaken for proof of device behavior or a published store release.",
+        "solution": "Run npm test -- --runInBand tests/routines/routineSave.integration.test.ts tests/guest/guestData.integration.test.ts to exercise local saves, rollback/version checks and account attachment. Each suite creates an in-memory SQLite adapter, runs the real migrations and injects that database into repositories. The adapter uses node:sqlite DatabaseSync behind Promise-returning Async-shaped methods: deterministic SQL tests do not reproduce Expo native scheduling or device performance. Separately, eas build --platform android --profile production selects eas.json\u2019s production environment and automatic version increment. Verify the native build on a device; EAS build configuration alone does not prove store approval.",
+        "diagram": {
+          "title": "Test the persistence contract, then prepare Android delivery",
+          "nodes": [
+            {
+              "id": "tests",
+              "label": "Jest suites",
+              "detail": "Real migrations + repositories",
+              "kind": "service",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "adapter",
+              "label": "Node SQLite adapter",
+              "detail": "DatabaseSync / in-memory",
+              "kind": "database",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "checks",
+              "label": "Assertions",
+              "detail": "Commit / rollback / ownership",
+              "kind": "service",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "build",
+              "label": "EAS Build",
+              "detail": "Production profile",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "device",
+              "label": "Android device",
+              "detail": "Native startup + feature checks",
+              "kind": "client",
+              "x": 680,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "tests",
+              "target": "adapter",
+              "label": "1 \u00b7 inject test database",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "adapter",
+              "target": "checks",
+              "label": "2 \u00b7 assert persisted state",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "checks",
+              "target": "build",
+              "label": "3 \u00b7 separate build command",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            },
+            {
+              "id": "e3",
+              "source": "build",
+              "target": "device",
+              "label": "4 \u00b7 install and verify",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 355.0
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -623,201 +1493,6 @@
         "url": "https://www.rfc-editor.org/rfc/rfc7636.html"
       }
     ],
-    "diagram": {
-      "nodes": [
-        {
-          "id": "merchant",
-          "label": "Merchant browser",
-          "detail": "Signed-in store owner",
-          "introducedAt": "define-access",
-          "x": 40,
-          "y": 40
-        },
-        {
-          "id": "backend",
-          "label": "Ecommerce backend",
-          "detail": "Store authorization",
-          "introducedAt": "define-access",
-          "x": 360,
-          "y": 40
-        },
-        {
-          "id": "provider",
-          "label": "Authorization server",
-          "detail": "Registered OAuth client",
-          "introducedAt": "register-client",
-          "x": 680,
-          "y": 40
-        },
-        {
-          "id": "attempt",
-          "label": "Authorization attempt",
-          "detail": "Session / state / PKCE",
-          "introducedAt": "start-authorization",
-          "x": 360,
-          "y": 180
-        },
-        {
-          "id": "callback",
-          "label": "Callback handler",
-          "detail": "Validation + single use",
-          "introducedAt": "validate-callback",
-          "x": 680,
-          "y": 180
-        },
-        {
-          "id": "tokens",
-          "label": "Connection storage",
-          "detail": "Encrypted tokens + expiry",
-          "introducedAt": "exchange-and-store",
-          "x": 680,
-          "y": 320
-        },
-        {
-          "id": "provider-api",
-          "label": "Provider API",
-          "detail": "Scoped resource access",
-          "introducedAt": "use-and-refresh",
-          "x": 360,
-          "y": 320
-        },
-        {
-          "id": "refresh",
-          "label": "Refresh coordinator",
-          "detail": "Per-connection lifecycle",
-          "introducedAt": "use-and-refresh",
-          "x": 40,
-          "y": 320
-        },
-        {
-          "id": "verification",
-          "label": "Integration tests",
-          "detail": "Failure paths + disconnect",
-          "introducedAt": "disconnect-and-test",
-          "x": 40,
-          "y": 460
-        }
-      ],
-      "edges": [
-        {
-          "id": "merchant-backend",
-          "source": "merchant",
-          "target": "backend",
-          "label": "Connect",
-          "introducedAt": "define-access",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 315,
-            "y": 65
-          }
-        },
-        {
-          "id": "backend-provider",
-          "source": "backend",
-          "target": "provider",
-          "label": "Client",
-          "introducedAt": "register-client",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 635,
-            "y": 65
-          }
-        },
-        {
-          "id": "backend-attempt",
-          "source": "backend",
-          "target": "attempt",
-          "label": "Bind",
-          "introducedAt": "start-authorization",
-          "sourceSide": "bottom",
-          "targetSide": "top",
-          "labelPosition": {
-            "x": 526,
-            "y": 153
-          }
-        },
-        {
-          "id": "provider-callback",
-          "source": "provider",
-          "target": "callback",
-          "label": "Code",
-          "introducedAt": "validate-callback",
-          "sourceSide": "bottom",
-          "targetSide": "top",
-          "labelPosition": {
-            "x": 846,
-            "y": 153
-          }
-        },
-        {
-          "id": "attempt-callback",
-          "source": "attempt",
-          "target": "callback",
-          "label": "Verify",
-          "introducedAt": "validate-callback",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 635,
-            "y": 205
-          }
-        },
-        {
-          "id": "callback-tokens",
-          "source": "callback",
-          "target": "tokens",
-          "label": "Exchange",
-          "introducedAt": "exchange-and-store",
-          "sourceSide": "bottom",
-          "targetSide": "top",
-          "labelPosition": {
-            "x": 853,
-            "y": 293
-          }
-        },
-        {
-          "id": "tokens-api",
-          "source": "tokens",
-          "target": "provider-api",
-          "label": "Authorize",
-          "introducedAt": "use-and-refresh",
-          "sourceSide": "left",
-          "targetSide": "right",
-          "labelPosition": {
-            "x": 635,
-            "y": 345
-          }
-        },
-        {
-          "id": "refresh-api",
-          "source": "refresh",
-          "target": "provider-api",
-          "label": "Refresh",
-          "introducedAt": "use-and-refresh",
-          "sourceSide": "right",
-          "targetSide": "left",
-          "labelPosition": {
-            "x": 315,
-            "y": 345
-          }
-        },
-        {
-          "id": "verification-refresh",
-          "source": "verification",
-          "target": "refresh",
-          "label": "Test",
-          "introducedAt": "disconnect-and-test",
-          "sourceSide": "top",
-          "targetSide": "bottom",
-          "labelPosition": {
-            "x": 203,
-            "y": 433
-          }
-        }
-      ]
-    },
     "steps": [
       {
         "id": "define-access",
@@ -833,8 +1508,83 @@
           }
         ],
         "codeFiles": [],
-        "need": "The ecommerce needs permission to access a merchant-owned provider account on behalf of a specific store.",
-        "solution": "Identify the store owner, protected API and minimum scopes. Choose the provider-supported authorization-code flow. Keep the browser, ecommerce backend, authorization server and protected API as explicit participants."
+        "need": "The store owner must grant a particular ecommerce store limited access to a provider account.",
+        "solution": "The store\u2019s Connect action should call an authenticated backend endpoint. That endpoint verifies the merchant can administer the store, selects the provider\u2019s authorization-code flow and requests the minimum scopes. The browser carries redirects; the backend owns the token exchange and later API calls. Keep the authorization server separate from the resource API even when one provider hosts both. This journey is a proposed integration, not an implementation in a linked repository.",
+        "diagram": {
+          "title": "Delegate provider access to an authorized store",
+          "nodes": [
+            {
+              "id": "owner",
+              "label": "Merchant browser",
+              "detail": "Store owner clicks Connect",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "backend",
+              "label": "Ecommerce backend",
+              "detail": "Authorize store + scopes",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "provider",
+              "label": "Authorization server",
+              "detail": "Merchant authentication / consent",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "api",
+              "label": "Provider resource API",
+              "detail": "Protected store/account data",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "owner",
+              "target": "backend",
+              "label": "1 \u00b7 Connect store",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "backend",
+              "target": "provider",
+              "label": "2 \u00b7 browser authorization",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "backend",
+              "target": "api",
+              "label": "3 \u00b7 later: scoped API call",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            }
+          ]
+        }
       },
       {
         "id": "register-client",
@@ -850,8 +1600,83 @@
           }
         ],
         "codeFiles": [],
-        "need": "The provider needs a trusted client identity and an exact destination for returning the authorization response.",
-        "solution": "Register a fixed HTTPS callback and configure trusted provider endpoints. Keep confidential client credentials on the backend. Authorize the merchant for the intended store before starting the connection."
+        "need": "The provider must know which client is requesting access and which callback is permitted to receive its authorization code.",
+        "solution": "Before the Connect endpoint can redirect a merchant, register the application at the provider and configure an exact HTTPS callback. The backend reads the client ID, trusted authorization/token endpoints and any required client credentials from deployment configuration. Never accept a token endpoint or arbitrary callback supplied by the browser. Keep confidential credentials server-side. Registration is configuration; it does not create a merchant\u2019s store connection or grant access by itself.",
+        "diagram": {
+          "title": "Configure a trusted OAuth client before handling requests",
+          "nodes": [
+            {
+              "id": "admin",
+              "label": "Provider console",
+              "detail": "Register client + HTTPS callback",
+              "kind": "external",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "config",
+              "label": "Backend configuration",
+              "detail": "Client ID / trusted endpoints",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "backend",
+              "label": "Connect endpoint",
+              "detail": "Read configured client",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "provider",
+              "label": "Authorization server",
+              "detail": "Accept registered callback only",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "admin",
+              "target": "config",
+              "label": "1 \u00b7 configure registration",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "config",
+              "target": "backend",
+              "label": "2 \u00b7 load server configuration",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "backend",
+              "target": "provider",
+              "label": "3 \u00b7 redirect with client ID",
+              "sourceSide": "left",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            }
+          ]
+        }
       },
       {
         "id": "start-authorization",
@@ -867,8 +1692,96 @@
           }
         ],
         "codeFiles": [],
-        "need": "The callback must correspond to one unexpired attempt started by the authenticated merchant.",
-        "solution": "Persist a random state value and PKCE verifier against the session and store. Redirect with the registered callback, scopes, state and S256 challenge. Expire and consume each attempt once."
+        "need": "An incoming callback must be bound to the same merchant, store and unexpired authorization attempt that initiated consent.",
+        "solution": "When Connect runs, the backend creates a random state and PKCE verifier, stores their attempt with the session, store and expiry, then redirects the browser with state and the S256 challenge. The authorization server authenticates the merchant and requests consent before redirecting to the registered callback. Keep the verifier server-side for the code exchange. State binds the callback to the attempt; PKCE binds the redeemed code to its initiating client. Expire abandoned attempts and make completion single-use.",
+        "diagram": {
+          "title": "Create an authorization attempt and request consent",
+          "nodes": [
+            {
+              "id": "browser",
+              "label": "Merchant browser",
+              "detail": "Authenticated store owner",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "backend",
+              "label": "Connect endpoint",
+              "detail": "Create state + PKCE challenge",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "attempt",
+              "label": "Attempt store",
+              "detail": "Session / store / verifier / TTL",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "provider",
+              "label": "Authorization server",
+              "detail": "Consent and redirect",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "browser",
+              "target": "backend",
+              "label": "1 \u00b7 Connect",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "backend",
+              "target": "attempt",
+              "label": "2 \u00b7 persist state + verifier",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "backend",
+              "target": "provider",
+              "label": "3 \u00b7 browser redirect + S256",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "provider",
+              "target": "browser",
+              "label": "4 \u00b7 code + state callback",
+              "sourceSide": "top",
+              "targetSide": "bottom",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 175.0
+              },
+              "style": "response"
+            }
+          ]
+        }
       },
       {
         "id": "validate-callback",
@@ -884,8 +1797,106 @@
           }
         ],
         "codeFiles": [],
-        "need": "Consent denial, replay and a callback for the wrong store must have explicit outcomes before credentials are exchanged.",
-        "solution": "Validate state against the merchant session, store, provider and expiry. Atomically claim the attempt and handle denial. Use only the configured provider token endpoint for the exchange."
+        "need": "A callback can contain a denial, an expired attempt or a replayed code; none should create a connection for the wrong store.",
+        "solution": "The callback handler first checks provider errors and verifies the current session, store authorization, expected provider, state and expiry against the stored attempt. Atomically claim a valid attempt so concurrent callbacks cannot redeem it twice. Then pass the authorization code and stored verifier to the server-side exchange service using configured provider endpoints. A rejected callback ends with a safe error/reconnect path. Do not log the callback query: it can contain a redeemable code.",
+        "diagram": {
+          "title": "Validate and claim the callback before exchange",
+          "nodes": [
+            {
+              "id": "browser",
+              "label": "Callback request",
+              "detail": "Code + state, or denial",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "handler",
+              "label": "Backend callback",
+              "detail": "Session / store / state checks",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "attempt",
+              "label": "Attempt store",
+              "detail": "Expiry + atomic single use",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "exchange",
+              "label": "Token exchange service",
+              "detail": "Use stored verifier",
+              "kind": "service",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "browser",
+              "target": "handler",
+              "label": "1 \u00b7 registered callback",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "handler",
+              "target": "attempt",
+              "label": "2 \u00b7 validate and claim",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "handler",
+              "target": "exchange",
+              "label": "3 \u00b7 valid: exchange code",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "handler",
+              "target": "browser",
+              "label": "Invalid / denied: safe error",
+              "sourceSide": "top",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 480,
+                "y": 10
+              },
+              "via": [
+                {
+                  "x": 800,
+                  "y": 12
+                },
+                {
+                  "x": 160,
+                  "y": 12
+                }
+              ],
+              "style": "failure"
+            }
+          ]
+        }
       },
       {
         "id": "exchange-and-store",
@@ -901,8 +1912,83 @@
           }
         ],
         "codeFiles": [],
-        "need": "The backend needs a durable store connection whose provider credentials are protected.",
-        "solution": "Redeem the code with the PKCE verifier, registered redirect URI and required client authentication. Validate the result and resolve provider account identity through its contract. Encrypt stored tokens, restrict access and persist expiry metadata. Keep secrets out of logs."
+        "need": "Successful consent needs a durable store connection without exposing access or refresh credentials to the browser.",
+        "solution": "The callback\u2019s exchange service sends the code, original redirect URI, PKCE verifier and provider-required client authentication to the token endpoint. Validate the response and determine the authorized provider account using that provider\u2019s supported contract. Persist encrypted credentials, granted scopes, expiry and provider/store identity through a restricted connection repository, then show connection status to the merchant. If exchange or persistence fails, do not report a connected store. Token format and account-identification rules are provider-specific; an access token is not necessarily a JWT.",
+        "diagram": {
+          "title": "Exchange the code and persist protected credentials",
+          "nodes": [
+            {
+              "id": "exchange",
+              "label": "Backend exchange service",
+              "detail": "Code + verifier + client auth",
+              "kind": "service",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "provider",
+              "label": "Provider token endpoint",
+              "detail": "Validate code / issue tokens",
+              "kind": "external",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "store",
+              "label": "Connection repository",
+              "detail": "Encrypted credentials + expiry",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "ui",
+              "label": "Merchant connection page",
+              "detail": "Connected only after commit",
+              "kind": "client",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "exchange",
+              "target": "provider",
+              "label": "1 \u00b7 server-side token request",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "exchange",
+              "target": "store",
+              "label": "2 \u00b7 validate + persist result",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "exchange",
+              "target": "ui",
+              "label": "3 \u00b7 committed: show connected",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 175.0
+              }
+            }
+          ]
+        }
       },
       {
         "id": "use-and-refresh",
@@ -918,8 +2004,113 @@
           }
         ],
         "codeFiles": [],
-        "need": "Jobs need scoped provider access, including a controlled response to expired credentials and concurrent refresh attempts.",
-        "solution": "Load credentials by the authorized store connection and attach the access token as the provider specifies. Coordinate refresh per connection and atomically replace rotated credentials. Follow the provider recovery contract for uncertain outcomes and require reconnection when necessary."
+        "need": "Feature requests need valid provider access, including when several requests arrive as credentials expire.",
+        "solution": "An ecommerce backend feature loads the connection for its authorized store and calls the provider resource API with the required token contract. Before expiry, coordinate refresh per connection so concurrent requests do not independently rotate the same refresh token; persist the replacement credentials atomically. Rejected or revoked refresh moves the connection into a reconnect state. Keep retries bounded and respect the endpoint\u2019s idempotency rules: refreshing credentials does not make repeating a purchase or mutation safe.",
+        "diagram": {
+          "title": "Call the provider API with coordinated token refresh",
+          "nodes": [
+            {
+              "id": "feature",
+              "label": "Backend feature",
+              "detail": "Authorized store request",
+              "kind": "service",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "connection",
+              "label": "Connection repository",
+              "detail": "Store-scoped encrypted tokens",
+              "kind": "database",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "refresh",
+              "label": "Refresh coordinator",
+              "detail": "Per-connection exclusion",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "provider",
+              "label": "Provider token endpoint",
+              "detail": "Refresh / rotate credentials",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "api",
+              "label": "Provider resource API",
+              "detail": "Scoped feature request",
+              "kind": "external",
+              "x": 40,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "feature",
+              "target": "connection",
+              "label": "1 \u00b7 load authorized connection",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "feature",
+              "target": "refresh",
+              "label": "2 \u00b7 near expiry: coordinate",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "refresh",
+              "target": "provider",
+              "label": "3 \u00b7 refresh, persist rotation",
+              "sourceSide": "left",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            },
+            {
+              "id": "e3",
+              "source": "feature",
+              "target": "api",
+              "label": "4 \u00b7 valid token: API request",
+              "sourceSide": "left",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 115,
+                "y": 370
+              },
+              "via": [
+                {
+                  "x": 12,
+                  "y": 80
+                },
+                {
+                  "x": 12,
+                  "y": 440
+                }
+              ]
+            }
+          ]
+        }
       },
       {
         "id": "disconnect-and-test",
@@ -939,8 +2130,111 @@
           }
         ],
         "codeFiles": [],
-        "need": "A disconnected store must stop delegated work, and failure paths need verification before the integration is used.",
-        "solution": "Disable local access and revoke provider credentials where supported. Test expired or reused state, wrong-store callbacks, denial, code replay, token endpoint failure and concurrent refresh. Log connection IDs and outcomes with codes, verifiers and tokens redacted."
+        "need": "Disconnect must stop delegated access, and integration tests must cover failed authorization and credential transitions.",
+        "solution": "The merchant\u2019s Disconnect action calls an authorized backend endpoint that disables the store connection, blocks new work, coordinates in-flight jobs and revokes provider credentials where supported. A Jest integration suite should invoke the Connect, callback, refresh and disconnect handlers with a controlled provider stub and a test connection store. Assert wrong state, expiry, callback replay, denial, rotation failure and no new calls after disconnect. Use Pino redaction for headers, tokens and callback parameters. These are proposed checks; no repository test execution is claimed.",
+        "diagram": {
+          "title": "Disable delegated work and test failure paths",
+          "nodes": [
+            {
+              "id": "merchant",
+              "label": "Merchant browser",
+              "detail": "Disconnect store",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "handler",
+              "label": "Disconnect endpoint",
+              "detail": "Authorize + stop new work",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "store",
+              "label": "Connection store",
+              "detail": "Disable / coordinate jobs",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "provider",
+              "label": "Provider revocation",
+              "detail": "Revoke where supported",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "test",
+              "label": "Jest integration suite",
+              "detail": "Drive handlers / assert failures",
+              "kind": "service",
+              "x": 40,
+              "y": 400
+            },
+            {
+              "id": "stub",
+              "label": "Provider stub + test DB",
+              "detail": "Controlled failures + redaction",
+              "kind": "database",
+              "x": 680,
+              "y": 400
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "merchant",
+              "target": "handler",
+              "label": "1 \u00b7 Disconnect",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "handler",
+              "target": "store",
+              "label": "2 \u00b7 disable and stop jobs",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "handler",
+              "target": "provider",
+              "label": "3 \u00b7 revoke where supported",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e3",
+              "source": "test",
+              "target": "stub",
+              "label": "Test: handler failure paths",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 426
+              }
+            }
+          ]
+        }
       }
     ]
   }

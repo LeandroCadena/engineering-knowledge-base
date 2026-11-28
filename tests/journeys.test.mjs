@@ -76,29 +76,43 @@ test('global search finds a renamed project and implementation details as journe
   assert.equal(searchCatalog(entries, 'unmatched-term').length, 0);
 });
 
-test('architecture snapshots grow without moving components or exposing future connections', () => {
+test('each milestone has a focused process with resolvable interactions', () => {
   for (const journey of journeys) {
-    let previous = [];
+    const diagrams = new Set();
     for (const step of journey.steps) {
-      const snapshot = diagramAtStep(journey, step.id);
-      for (const node of previous)
-        assert.deepEqual(
-          snapshot.nodes.find((item) => item.id === node.id),
-          { ...node, added: false },
-        );
-      for (const edge of snapshot.edges) {
-        assert(snapshot.nodes.some((node) => node.id === edge.source));
-        assert(snapshot.nodes.some((node) => node.id === edge.target));
+      const diagram = diagramAtStep(journey, step.id);
+      assert(diagram.title && diagram.nodes.length >= 3 && diagram.edges.length >= 2);
+      const ids = new Set(diagram.nodes.map((node) => node.id));
+      assert.equal(ids.size, diagram.nodes.length);
+      for (const edge of diagram.edges) {
+        assert(ids.has(edge.source) && ids.has(edge.target));
+        assert(edge.label && edge.source !== edge.target);
       }
-      previous = snapshot.nodes;
+      for (const node of diagram.nodes) {
+        assert(diagram.edges.some((edge) => edge.source === node.id || edge.target === node.id));
+        assert(node.kind);
+      }
+      diagrams.add(JSON.stringify(diagram));
     }
-    assert.equal(previous.length, journey.diagram.nodes.length);
-    assert.equal(
-      diagramAtStep(journey, journey.steps.at(-1).id).edges.length,
-      journey.diagram.edges.length,
-    );
+    assert.equal(diagrams.size, journey.steps.length);
     assert.throws(() => diagramAtStep(journey, 'missing'));
   }
+});
+
+test('project references link to calling code and exact implementation lines', () => {
+  const project = journeys.find((journey) => journey.kind === 'project');
+  for (const step of project.steps) {
+    assert(step.codeFiles.length >= 3);
+    for (const file of step.codeFiles) {
+      assert(Number.isInteger(file.line) && file.line > 0);
+      assert(codeHref(project, file.path, file.line).endsWith(`#L${file.line}`));
+    }
+  }
+  const migration = project.steps.find((step) => step.id === 'store-local-data');
+  assert(migration.codeFiles.some((file) => file.path === 'src/database/database.ts'));
+  assert(migration.codeFiles.some((file) => file.path === 'src/database/DatabaseProvider.tsx'));
+  assert.match(migration.solution, /execAsync/);
+  assert.match(migration.solution, /not Sync APIs/);
 });
 
 test('technology links require an available reading', () => {
