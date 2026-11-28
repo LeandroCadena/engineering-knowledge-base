@@ -262,16 +262,12 @@
           "target": "recovery",
           "label": "Recover",
           "introducedAt": "recover-failures",
-          "sourceSide": "bottom",
+          "sourceSide": "right",
           "targetSide": "left",
           "via": [
             {
-              "x": 480,
-              "y": 570
-            },
-            {
               "x": 635,
-              "y": 570
+              "y": 360
             },
             {
               "x": 635,
@@ -279,8 +275,8 @@
             }
           ],
           "labelPosition": {
-            "x": 535,
-            "y": 560
+            "x": 635,
+            "y": 565
           }
         },
         {
