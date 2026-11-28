@@ -1,0 +1,332 @@
+[
+  {
+    "slug": "peak-progress",
+    "title": "Building PeakProgress",
+    "kind": "project",
+    "summary": "Follow Gym Time from its workout model to local editing, reliable routine sync and mobile delivery.",
+    "outcome": "Understand how screens, local persistence and a versioned sync protocol cooperate in a working mobile app.",
+    "context": "PeakProgress became Gym Time. This learning sequence follows the repository implementation at the linked revision. It groups related decisions into milestones rather than reconstructing commit chronology.",
+    "technologies": ["React Native", "Expo", "SQLite", "Supabase", "TypeScript"],
+    "topicIds": ["typescript", "react", "postgresql", "distributed-systems", "jest"],
+    "repository": {
+      "name": "LeandroCadena/PeakProgress",
+      "revision": "bb570bac995bc057fb783abb772dd518c693a5b2"
+    },
+    "references": [],
+    "diagram": {
+      "title": "How a routine edit reaches the cloud",
+      "nodes": [
+        {
+          "title": "Mobile editor",
+          "detail": "React Native screens and a Zustand snapshot"
+        },
+        {
+          "title": "Local transaction",
+          "detail": "SQLite routine plus pending sync operation"
+        },
+        {
+          "title": "Sync worker",
+          "detail": "Claim, version check and bounded retry"
+        },
+        {
+          "title": "Supabase RPC",
+          "detail": "PostgreSQL ownership, replay and commit"
+        }
+      ],
+      "connections": ["Save the edit", "Drain pending work", "Apply the same operation ID"]
+    },
+    "steps": [
+      {
+        "id": "model-the-workout",
+        "title": "Design the workout flow",
+        "summary": "Organize the app around routines, sessions, sets and progress.",
+        "details": "A routine describes planned exercises. A workout session records execution, including exercise-name snapshots and completed sets. The navigator gives routine editing, workout execution and the summary distinct screens. Keeping those concepts separate lets a template evolve without treating past workout records as an editable plan.",
+        "technologies": ["TypeScript", "React Navigation"],
+        "readingIds": ["typescript", "ddd"],
+        "codeFiles": [
+          {
+            "label": "Routine and exercise types",
+            "path": "src/types/routine.ts"
+          },
+          {
+            "label": "Workout snapshots",
+            "path": "src/types/workout.ts"
+          },
+          {
+            "label": "Screen flow",
+            "path": "src/navigation/AppNavigator.tsx"
+          }
+        ]
+      },
+      {
+        "id": "compose-the-app",
+        "title": "Assemble the app architecture",
+        "summary": "Provide language, theme, database and account state before the screens use them.",
+        "details": "App.tsx composes the providers and mounts a sync coordinator beside navigation. DatabaseProvider opens and verifies local storage before rendering children, with loading, error and retry states. This makes startup readiness visible and gives local storage a clear owner.",
+        "technologies": ["React Context", "Expo", "SQLite"],
+        "readingIds": ["react", "backend-architecture"],
+        "codeFiles": [
+          {
+            "label": "Provider composition",
+            "path": "App.tsx"
+          },
+          {
+            "label": "Storage readiness",
+            "path": "src/database/DatabaseProvider.tsx"
+          }
+        ]
+      },
+      {
+        "id": "store-local-data",
+        "title": "Create a versioned local data model",
+        "summary": "Keep routine data and pending operations in SQLite on the device.",
+        "details": "The migration runner enables foreign keys, reads PRAGMA user_version and applies schema upgrades inside an exclusive transaction. Tables model routines, exercises, sets and sync operations. Queue rows keep operation identity and processing state so work survives an application restart.",
+        "technologies": ["Expo SQLite", "SQL migrations"],
+        "readingIds": ["postgresql", "distributed-systems"],
+        "codeFiles": [
+          {
+            "label": "Local schema and migrations",
+            "path": "src/database/migrations.ts"
+          }
+        ]
+      },
+      {
+        "id": "save-an-edit",
+        "title": "Save an edit with its sync intent",
+        "summary": "Turn an editor snapshot into a local save and a durable pending operation.",
+        "details": "The Zustand editor tracks the original snapshot, base remote version and unsaved changes. saveLocalRoutine checks ownership and version expectations, then writes the routine and sync intent in one local transaction. Pending upserts can be consolidated only while the existing operation has never been attempted. Once a request might have reached the server, its identity and content must stay stable.",
+        "technologies": ["Zustand", "SQLite transactions", "Operation IDs"],
+        "readingIds": ["react", "distributed-systems"],
+        "codeFiles": [
+          {
+            "label": "Editor snapshot and base version",
+            "path": "src/store/routineEditorStore.ts"
+          },
+          {
+            "label": "Atomic local save",
+            "path": "src/database/repositories/routineRepository.ts"
+          }
+        ]
+      },
+      {
+        "id": "schedule-sync",
+        "title": "Run sync when the device is ready",
+        "summary": "Coordinate foreground activity, connectivity and pending work.",
+        "details": "SyncCoordinator observes NetInfo and AppState, applies sync intervals and runs only for an authenticated user. The queue processor permits one drain per user and processes at most 50 operations per pass. It recovers interrupted operations once per JavaScript runtime, avoiding repeated recovery that could steal an active request's lease.",
+        "technologies": ["NetInfo", "AppState", "Queue processing"],
+        "readingIds": ["react", "distributed-systems"],
+        "codeFiles": [
+          {
+            "label": "Connectivity and foreground scheduling",
+            "path": "src/sync/SyncCoordinator.tsx"
+          },
+          {
+            "label": "Single-flight bounded drain",
+            "path": "src/services/sync/routineSyncQueueProcessor.ts"
+          }
+        ]
+      },
+      {
+        "id": "apply-remotely",
+        "title": "Apply the change through one server contract",
+        "summary": "Send the stored operation ID, expected version and snapshot to PostgreSQL.",
+        "details": "The Supabase RPC validates the request and checks the authenticated owner. A previously applied operation replays its recorded version. A stale expected version returns a conflict. Advisory and row locks coordinate the remote operation, whose database writes and receipt share a transaction. This is the remote half of the save path introduced above.",
+        "technologies": ["Supabase RPC", "PostgreSQL", "Idempotency"],
+        "readingIds": ["postgresql", "distributed-systems"],
+        "codeFiles": [
+          {
+            "label": "Typed RPC boundary",
+            "path": "src/services/sync/routineSyncRpcService.ts"
+          },
+          {
+            "label": "Server validation, replay and transaction",
+            "path": "supabase/migrations/20261014003000_routine_sync_apply.sql"
+          }
+        ]
+      },
+      {
+        "id": "recover-failures",
+        "title": "Handle retries and conflicting edits",
+        "summary": "Preserve uncertain work and make conflicting versions explicit.",
+        "details": "The worker acknowledges an applied result only while it still owns the lease. Confirmed transport failures receive bounded exponential retry, with a 30-second base and a five-attempt limit. Conflicts are recorded locally and trigger remote-snapshot recovery. Unknown-version responses retain the operation for reconciliation, keeping the original identity instead of silently submitting a new intent.",
+        "technologies": ["Leases", "Backoff", "Optimistic concurrency"],
+        "readingIds": ["distributed-systems", "postgresql"],
+        "codeFiles": [
+          {
+            "label": "Retry and reconciliation outcomes",
+            "path": "src/services/sync/routineSyncWorker.ts"
+          }
+        ]
+      },
+      {
+        "id": "support-guest-use",
+        "title": "Let a guest start locally",
+        "summary": "Use a device-local guest identity and attach that data when an account signs in.",
+        "details": "AuthContext exposes offline continuation, while navigation allows the main app without a session. Guest routines, local workouts, queued work and preferences are reassigned inside a local transaction on account attachment. Guest routines then use the routine sync path. Workout history and preferences remain device-local under the documented account-attachment contract.",
+        "technologies": ["Supabase Auth", "React Context", "SQLite"],
+        "readingIds": ["react", "application-security"],
+        "codeFiles": [
+          {
+            "label": "Guest and account lifecycle",
+            "path": "src/context/AuthContext.tsx"
+          },
+          {
+            "label": "Attach guest-owned data",
+            "path": "src/database/guestAccount.ts"
+          }
+        ]
+      },
+      {
+        "id": "deliver-the-catalog",
+        "title": "Make the exercise catalog usable offline",
+        "summary": "Bundle exercise metadata and update the authenticated local catalog incrementally.",
+        "details": "The bundled catalog supports local filtering and derives cover URLs from exercise IDs. Catalog sync reads a local version, downloads changes toward a target remote version and applies them to local storage. Metadata availability and remote image downloads have different network requirements, so a bundled exercise does not imply its cover is cached.",
+        "technologies": ["Bundled JSON", "Supabase Storage", "Versioned catalog"],
+        "readingIds": ["typescript", "postgresql"],
+        "codeFiles": [
+          {
+            "label": "Bundled exercises and cover paths",
+            "path": "src/database/bundledCatalog.ts"
+          },
+          {
+            "label": "Incremental catalog synchronization",
+            "path": "src/services/catalogSyncService.ts"
+          }
+        ]
+      },
+      {
+        "id": "verify-and-deliver",
+        "title": "Test state transitions and prepare a native build",
+        "summary": "Verify persistence regressions and make delivery profiles explicit.",
+        "details": "The routine-save suite uses a SQLite adapter to check editing, rollback and version conflicts. The guest suite covers local account attachment. EAS defines development, preview and production profiles, including the production environment and automatic version increments. Native dependencies require a compatible native build. These files document build preparation, while store review and release status belong to the release process.",
+        "technologies": ["Jest", "SQLite integration tests", "EAS Build"],
+        "readingIds": ["jest", "github-actions"],
+        "codeFiles": [
+          {
+            "label": "Routine save regression suite",
+            "path": "tests/routines/routineSave.integration.test.ts"
+          },
+          {
+            "label": "Guest-data integration coverage",
+            "path": "tests/guest/guestData.integration.test.ts"
+          },
+          {
+            "label": "Native build profiles",
+            "path": "eas.json"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "oauth-ecommerce",
+    "title": "Connect an ecommerce with OAuth",
+    "kind": "guide",
+    "summary": "Trace a store connection from merchant consent to an authorized API call and safe reconnection.",
+    "outcome": "Explain how a backend obtains and uses a merchant's delegated access to an external service.",
+    "context": "A worked integration design for a server-backed ecommerce. The provider's endpoints, scopes and token rules must be taken from its own integration contract.",
+    "technologies": ["OAuth 2.0", "PKCE", "HTTP", "Backend sessions"],
+    "topicIds": ["oauth-2", "http", "sessions-cookies", "application-security"],
+    "references": [
+      {
+        "label": "OAuth security best practices — RFC 9700",
+        "url": "https://www.rfc-editor.org/rfc/rfc9700.html"
+      },
+      {
+        "label": "PKCE — RFC 7636",
+        "url": "https://www.rfc-editor.org/rfc/rfc7636.html"
+      }
+    ],
+    "diagram": {
+      "title": "Consent and API access",
+      "nodes": [
+        {
+          "title": "Merchant browser",
+          "detail": "Starts a connection from the signed-in store"
+        },
+        {
+          "title": "Authorization server",
+          "detail": "Presents consent and returns a code"
+        },
+        {
+          "title": "Ecommerce backend",
+          "detail": "Validates the callback and exchanges the code"
+        },
+        {
+          "title": "Provider API",
+          "detail": "Accepts scoped requests with an access token"
+        }
+      ],
+      "connections": [
+        "Authorize requested access",
+        "Return to the registered callback",
+        "Call for the connected store"
+      ]
+    },
+    "steps": [
+      {
+        "id": "define-access",
+        "title": "Define who grants access to what",
+        "summary": "The merchant connects their store to a provider that exposes a protected API.",
+        "details": "Record which provider account is being connected, which store owns the connection and which permissions the feature needs. Use the provider's authorization-code integration contract and request the narrow scopes that support the feature.",
+        "technologies": ["OAuth 2.0", "Scopes"],
+        "readingIds": ["oauth-2", "application-security"],
+        "codeFiles": []
+      },
+      {
+        "id": "register-client",
+        "title": "Register the backend client",
+        "summary": "Configure the authorization server's registered callback and client credentials.",
+        "details": "Use a fixed HTTPS callback for the deployment and keep client credentials in server configuration. Select the provider and endpoints from trusted application configuration. A browser-selected store or arbitrary callback URL cannot establish ownership of a connection.",
+        "technologies": ["Client registration", "HTTPS"],
+        "readingIds": ["oauth-2", "tls"],
+        "codeFiles": []
+      },
+      {
+        "id": "start-authorization",
+        "title": "Create one authorization attempt",
+        "summary": "Bind a short-lived attempt to the authenticated merchant and store.",
+        "details": "Persist a random state value and PKCE verifier on the backend, with expiry and a single-use status. Redirect to the provider with state, the registered redirect URI, requested scopes and the S256 challenge derived from the verifier.",
+        "technologies": ["State", "PKCE S256", "Server session"],
+        "readingIds": ["oauth-2", "sessions-cookies"],
+        "codeFiles": []
+      },
+      {
+        "id": "validate-callback",
+        "title": "Validate the callback before exchanging",
+        "summary": "Resolve the returned state against the stored attempt.",
+        "details": "Check the session, intended store, provider, expiry and single-use status. Handle consent denial explicitly. Atomically claim the attempt so parallel or replayed callbacks cannot complete it twice, then use the expected provider's token endpoint.",
+        "technologies": ["Callback validation", "Replay protection"],
+        "readingIds": ["oauth-2", "application-security"],
+        "codeFiles": []
+      },
+      {
+        "id": "exchange-and-store",
+        "title": "Exchange the code and save the connection",
+        "summary": "The backend redeems the authorization code with its PKCE verifier.",
+        "details": "Use the registered redirect URI and the provider-required client authentication. Validate the response and obtain the provider account identity through its documented contract. Store tokens under the authorized store connection with encryption, expiry metadata and restricted access. Keep token values out of URLs and logs.",
+        "technologies": ["Token endpoint", "Encrypted storage"],
+        "readingIds": ["oauth-2", "postgresql"],
+        "codeFiles": []
+      },
+      {
+        "id": "use-and-refresh",
+        "title": "Call the API and manage expiry",
+        "summary": "Load credentials by the authenticated store connection before making a provider request.",
+        "details": "Attach the access token as the provider specifies. Coordinate refresh per connection so concurrent jobs share one refresh result. If the provider rotates refresh tokens, replace credentials atomically. On rejection or an uncertain refresh outcome, follow its recovery contract and offer reconnection when required.",
+        "technologies": ["Access tokens", "Refresh coordination"],
+        "readingIds": ["oauth-2", "http", "distributed-systems"],
+        "codeFiles": []
+      },
+      {
+        "id": "disconnect-and-test",
+        "title": "Disconnect and test the failure paths",
+        "summary": "Stop delegated work when the merchant removes the connection.",
+        "details": "Disable local use and revoke provider credentials where supported. Test expired and reused state, wrong-store callbacks, consent denial, replay, token endpoint failure and concurrent refresh. Record connection IDs and outcomes while redacting codes, verifiers and tokens.",
+        "technologies": ["Revocation", "Integration tests", "Safe logging"],
+        "readingIds": ["jest", "application-security", "pino"],
+        "codeFiles": []
+      }
+    ]
+  }
+]

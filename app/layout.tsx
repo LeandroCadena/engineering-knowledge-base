@@ -16,7 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'Engineering Knowledge Base',
-  description: 'Connected readings for backend engineering, architecture, and production systems.',
+  description:
+    'Practical project journeys and connected readings for backend engineering, architecture, and production systems.',
 };
 
 export default function RootLayout({
@@ -38,6 +39,17 @@ export default function RootLayout({
             <Link href="/" className="shrink-0 text-base font-semibold tracking-tight">
               <span className="mr-2 text-emerald-400">◈</span>Engineering KB
             </Link>
+            <nav
+              aria-label="Main navigation"
+              className="flex items-center gap-5 text-sm text-zinc-300"
+            >
+              <Link href="/journeys" className="hover:text-emerald-300">
+                Journeys
+              </Link>
+              <Link href="/#knowledge" className="hover:text-emerald-300">
+                Knowledge base
+              </Link>
+            </nav>
             <Search />
           </div>
         </header>
