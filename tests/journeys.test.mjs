@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
+  diagramAtStep,
+  technologyReading,
   codeHref,
   journeyHref,
   journeyMinutes,
@@ -24,14 +26,19 @@ test('journeys have unique routes, unique anchors and available reading targets'
     assert.match(journey.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert(journey.steps.length > 0);
     assert.equal(new Set(journey.steps.map((step) => step.id)).size, journey.steps.length);
-    assert.equal(journey.diagram.connections.length, journey.diagram.nodes.length - 1);
+
     assert(journeyMinutes(journey) <= 30);
-    for (const id of [...journey.topicIds, ...journey.steps.flatMap((step) => step.readingIds)]) {
+    for (const id of [
+      ...journey.topicIds,
+      ...journey.steps.flatMap((step) =>
+        step.technologies.flatMap((technology) => (technology.topicId ? [technology.topicId] : [])),
+      ),
+    ]) {
       assert(readings.has(id), `Unavailable reading ${id} in ${journey.slug}`);
     }
     for (const step of journey.steps) {
       assert.match(step.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-      assert(step.summary && step.details);
+      assert(step.need && step.solution);
       for (const file of step.codeFiles) {
         assert(journey.repository, 'A code reference needs a repository snapshot');
         assert(!file.path.startsWith('/') && !file.path.split('/').includes('..'));
@@ -67,4 +74,39 @@ test('global search finds a renamed project and implementation details as journe
   assert.equal(result[0].part, 'Journey');
   assert.equal(searchCatalog(entries, 'PKCE')[0].href, '/journeys/oauth-ecommerce');
   assert.equal(searchCatalog(entries, 'unmatched-term').length, 0);
+});
+
+test('architecture snapshots grow without moving components or exposing future connections', () => {
+  for (const journey of journeys) {
+    let previous = [];
+    for (const step of journey.steps) {
+      const snapshot = diagramAtStep(journey, step.id);
+      for (const node of previous)
+        assert.deepEqual(
+          snapshot.nodes.find((item) => item.id === node.id),
+          { ...node, added: false },
+        );
+      for (const edge of snapshot.edges) {
+        assert(snapshot.nodes.some((node) => node.id === edge.source));
+        assert(snapshot.nodes.some((node) => node.id === edge.target));
+      }
+      previous = snapshot.nodes;
+    }
+    assert.equal(previous.length, journey.diagram.nodes.length);
+    assert.equal(
+      diagramAtStep(journey, journey.steps.at(-1).id).edges.length,
+      journey.diagram.edges.length,
+    );
+    assert.throws(() => diagramAtStep(journey, 'missing'));
+  }
+});
+
+test('technology links require an available reading', () => {
+  assert(technologyReading({ topicId: 'typescript' }, catalog.topics));
+  assert.equal(technologyReading({ name: 'Expo' }, catalog.topics), undefined);
+  assert.equal(technologyReading({ topicId: 'missing' }, catalog.topics), undefined);
+  assert.equal(
+    technologyReading({ topicId: 'planned' }, [{ id: 'planned', contentPath: null }]),
+    undefined,
+  );
 });
