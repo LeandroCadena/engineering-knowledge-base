@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   diagramAtStep,
+  diagramFrame,
   technologyReading,
   codeHref,
   journeyHref,
@@ -38,7 +39,8 @@ test('journeys have unique routes, unique anchors and available reading targets'
     }
     for (const step of journey.steps) {
       assert.match(step.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-      assert(step.need && step.solution);
+      assert(step.need && step.decision && step.solution);
+      assert(step.decision.split(/\s+/).length <= 50);
       for (const file of step.codeFiles) {
         assert(journey.repository, 'A code reference needs a repository snapshot');
         assert(!file.path.startsWith('/') && !file.path.split('/').includes('..'));
@@ -122,5 +124,58 @@ test('technology links require an available reading', () => {
   assert.equal(
     technologyReading({ topicId: 'planned' }, [{ id: 'planned', contentPath: null }]),
     undefined,
+  );
+});
+
+test('diagram viewport contains routed arrows and labels, including guest return path', () => {
+  for (const journey of journeys)
+    for (const step of journey.steps) {
+      const frame = diagramFrame(step.diagram);
+      for (const edge of step.diagram.edges) {
+        for (const point of edge.via ?? []) {
+          assert(point.x > frame.x && point.x < frame.x + frame.width, step.id);
+          assert(point.y > frame.y && point.y < frame.y + frame.height, step.id);
+        }
+        if (edge.labelPosition) {
+          const p = edge.labelPosition;
+          const width = edge.label.length * 7.2;
+          assert(p.x - width / 2 >= frame.x && p.x + width / 2 <= frame.x + frame.width, step.id);
+          assert(p.y - 16 >= frame.y && p.y + 4 <= frame.y + frame.height, step.id);
+        }
+      }
+      const labels = step.diagram.edges.filter((edge) => edge.labelPosition);
+      for (let i = 0; i < labels.length; i++)
+        for (const next of labels.slice(i + 1)) {
+          const a = labels[i],
+            b = next;
+          const verticalGap = Math.abs(a.labelPosition.y - b.labelPosition.y);
+          const horizontalGap = Math.abs(a.labelPosition.x - b.labelPosition.x);
+          assert(
+            verticalGap >= 20 || horizontalGap >= (a.label.length + b.label.length) * 3.6,
+            `Overlapping labels in ${step.id}: ${a.label} / ${b.label}`,
+          );
+        }
+    }
+});
+
+test('project walkthrough includes user-facing features, not only storage and sync', () => {
+  const project = journeys.find((journey) => journey.kind === 'project');
+  for (const id of [
+    'choose-language',
+    'choose-theme',
+    'confirm-account',
+    'configure-preferences',
+    'record-workout',
+    'rest-timers',
+    'rest-alerts',
+    'history-and-progress',
+    'profile-and-weight',
+  ]) {
+    const step = project.steps.find((step) => step.id === id);
+    assert(step?.decision && step.codeFiles.length >= 3, id);
+  }
+  assert.equal(
+    searchCatalog(journeySearchEntries(journeys), 'deadline')[0].href,
+    journeyHref(project),
   );
 });

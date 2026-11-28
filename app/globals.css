@@ -1004,3 +1004,9 @@ html {
 .graph-edge-failure text {
   fill: #fbbf24;
 }
+
+.journey-step-body .journey-step-decision {
+  border-left: 2px solid var(--journey-accent);
+  padding-left: 14px;
+  color: #e4e4e7;
+}

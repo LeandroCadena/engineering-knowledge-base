@@ -3,8 +3,8 @@
     "slug": "peak-progress",
     "title": "Building PeakProgress",
     "kind": "project",
-    "summary": "Follow Gym Time from its workout model to local editing, reliable routine sync and mobile delivery.",
-    "outcome": "Understand how screens, local persistence and a versioned sync protocol cooperate in a working mobile app.",
+    "summary": "Trace a mobile fitness app from startup and preferences to routine sync, workout logging, rest timers and progress.",
+    "outcome": "Understand how local persistence, account state, language, appearance, workout sessions, rest alerts and cloud synchronization cooperate in a working mobile app.",
     "context": "PeakProgress became Gym Time. This learning sequence follows the repository implementation at the linked revision. It groups related decisions into milestones rather than reconstructing commit chronology.",
     "technologies": ["React Native", "Expo", "SQLite", "Supabase", "TypeScript"],
     "topicIds": ["typescript", "react", "postgresql", "distributed-systems", "jest"],
@@ -150,7 +150,245 @@
               "style": "failure"
             }
           ]
-        }
+        },
+        "decision": "Gate startup on storage readiness so screens never run against an incomplete schema."
+      },
+      {
+        "id": "choose-language",
+        "title": "Feature \u00b7 Languages",
+        "need": "The app needs English and Spanish labels, an initial device-based choice and a user preference that survives restarts.",
+        "decision": "Use a shared language provider and persist an explicit override so every screen changes consistently without requiring an account.",
+        "solution": "App.tsx mounts LanguageProvider first. It uses getDeviceLanguage() for a regional default, then restores peakprogress.language from AsyncStorage before rendering children. SettingsScreen calls setLanguage(); serialized writes persist the choice before updating context. t(key) reads typed messages and locale controls formatting. exerciseText handles translated exercise fields and falls back to original text when a translation is absent. The device default is region-based: the configured Latin American regions choose Spanish, other regions English; this is not automatic translation.",
+        "codeFiles": [
+          {
+            "label": "Entry \u00b7 provider ownership",
+            "path": "App.tsx",
+            "line": 30
+          },
+          {
+            "label": "Caller \u00b7 language selection",
+            "path": "src/screens/SettingsScreen.tsx",
+            "line": 214
+          },
+          {
+            "label": "Execution \u00b7 restore, persist and translate",
+            "path": "src/i18n/LanguageProvider.tsx",
+            "line": 28
+          },
+          {
+            "label": "Default \u00b7 device region",
+            "path": "src/i18n/deviceLanguage.ts",
+            "line": 9
+          },
+          {
+            "label": "Catalog \u00b7 translation fallback",
+            "path": "src/i18n/exerciseText.ts",
+            "line": 23
+          }
+        ],
+        "diagram": {
+          "title": "Persist a language selection and update translated screens",
+          "nodes": [
+            {
+              "id": "settings",
+              "label": "Settings screen",
+              "detail": "Select English / Spanish",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "provider",
+              "label": "LanguageProvider",
+              "detail": "Serialized preference writes",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "storage",
+              "label": "AsyncStorage",
+              "detail": "peakprogress.language",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "screens",
+              "label": "Translated screens",
+              "detail": "t(key), locale, catalog fallback",
+              "kind": "client",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "settings",
+              "target": "provider",
+              "label": "1 \u00b7 setLanguage()",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "provider",
+              "target": "storage",
+              "label": "2 \u00b7 persist override",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "provider",
+              "target": "screens",
+              "label": "3 \u00b7 update context after write",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "React",
+            "topicId": "react"
+          },
+          {
+            "name": "AsyncStorage"
+          },
+          {
+            "name": "Expo Localization"
+          }
+        ]
+      },
+      {
+        "id": "choose-theme",
+        "title": "Feature \u00b7 Appearance",
+        "need": "Light, dark and system appearance must apply consistently to navigation and screen styles and survive a restart.",
+        "decision": "Use semantic theme tokens from one provider so a preference change updates the whole interface rather than individual screen colors.",
+        "solution": "ThemeProvider restores peakprogress.theme from AsyncStorage and exposes colors plus shared styles through useAppTheme(). SettingsScreen calls setPreference(); writes are serialized and context changes after persistence succeeds. The system option follows React Native useColorScheme(), while explicit light/dark choices override it. AppNavigator derives its navigation theme from the same provider. Screens call createThemedStyles(colors) or shared styles. The initial fallback is dark, and startup waits for the saved preference to load.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 appearance selection",
+            "path": "src/screens/SettingsScreen.tsx",
+            "line": 188
+          },
+          {
+            "label": "Execution \u00b7 theme preference and tokens",
+            "path": "src/theme/ThemeProvider.tsx",
+            "line": 26
+          },
+          {
+            "label": "Consumer \u00b7 navigation theme",
+            "path": "src/navigation/AppNavigator.tsx",
+            "line": 82
+          },
+          {
+            "label": "Consumer \u00b7 screen styles",
+            "path": "src/theme/createThemedStyles.ts",
+            "line": 5
+          }
+        ],
+        "diagram": {
+          "title": "Apply a persisted appearance across the app",
+          "nodes": [
+            {
+              "id": "settings",
+              "label": "Settings screen",
+              "detail": "Light / dark / system",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "provider",
+              "label": "ThemeProvider",
+              "detail": "Resolve preference + system",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "storage",
+              "label": "AsyncStorage",
+              "detail": "peakprogress.theme",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "screens",
+              "label": "Navigation + screens",
+              "detail": "Shared semantic color tokens",
+              "kind": "client",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "settings",
+              "target": "provider",
+              "label": "1 \u00b7 setPreference()",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "provider",
+              "target": "storage",
+              "label": "2 \u00b7 persist selection",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "provider",
+              "target": "screens",
+              "label": "3 \u00b7 publish colors / styles",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "React",
+            "topicId": "react"
+          },
+          {
+            "name": "React Native"
+          },
+          {
+            "name": "AsyncStorage"
+          }
+        ]
       },
       {
         "id": "model-the-workout",
@@ -293,7 +531,8 @@
               "style": "response"
             }
           ]
-        }
+        },
+        "decision": "Separate the reusable plan from its execution record so editing a routine does not redefine a completed workout."
       },
       {
         "id": "store-local-data",
@@ -427,7 +666,8 @@
               "style": "response"
             }
           ]
-        }
+        },
+        "decision": "Use versioned migrations in an exclusive transaction so schema changes and their version commit together."
       },
       {
         "id": "save-an-edit",
@@ -557,8 +797,8 @@
               "sourceSide": "bottom",
               "targetSide": "top",
               "labelPosition": {
-                "x": 550.0,
-                "y": 265.0
+                "x": 480,
+                "y": 350
               }
             },
             {
@@ -569,8 +809,8 @@
               "sourceSide": "right",
               "targetSide": "right",
               "labelPosition": {
-                "x": 830,
-                "y": 176
+                "x": 805,
+                "y": 205
               },
               "via": [
                 {
@@ -585,7 +825,8 @@
               "style": "failure"
             }
           ]
-        }
+        },
+        "decision": "Use an atomic local transaction plus durable upload intent to avoid saving a routine without the operation needed to synchronize it."
       },
       {
         "id": "schedule-sync",
@@ -743,7 +984,8 @@
               "style": "response"
             }
           ]
-        }
+        },
+        "decision": "Use a gated, single-flight queue drain so connectivity events cannot start competing uploads for the same user."
       },
       {
         "id": "apply-remotely",
@@ -878,7 +1120,8 @@
               }
             }
           ]
-        }
+        },
+        "decision": "Combine idempotency keys with optimistic version checks: retries replay a result, while stale edits cannot silently overwrite new data."
       },
       {
         "id": "recover-failures",
@@ -1021,7 +1264,8 @@
               "style": "response"
             }
           ]
-        }
+        },
+        "decision": "Retry only classified transport failures with backoff; persist conflicts separately because another attempt cannot resolve incompatible edits."
       },
       {
         "id": "support-guest-use",
@@ -1170,7 +1414,124 @@
               "style": "response"
             }
           ]
-        }
+        },
+        "decision": "Attach guest ownership in one transaction before publishing the account session, avoiding partially reassigned data."
+      },
+      {
+        "id": "confirm-account",
+        "title": "Feature \u00b7 Account confirmation",
+        "need": "New accounts need email confirmation, with a way to handle either an app link or a manually entered confirmation code.",
+        "decision": "Centralize authentication in AuthProvider so link handling and screen actions share one session and guest-attachment lifecycle.",
+        "solution": "RegisterScreen calls AuthContext.signUp(), passing the language and gymtime://auth/confirm redirect. AuthProvider handles both the initial URL and Linking events, checks the exact confirmation route and exchanges its code for a session. LoginScreen also exposes resendConfirmation() and confirmEmailCode(), which call Supabase Auth resend and verifyOtp. Auth state changes feed applySession(), including guest-data attachment before exposing the account. Invalid confirmation links become a visible issue with recovery. The matching app scheme and provider redirect configuration are required; the client handler alone does not configure the provider.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 account creation",
+            "path": "src/screens/RegisterScreen.tsx",
+            "line": 17
+          },
+          {
+            "label": "Caller \u00b7 manual code / resend",
+            "path": "src/screens/LoginScreen.tsx",
+            "line": 25
+          },
+          {
+            "label": "Execution \u00b7 link and session handling",
+            "path": "src/context/AuthContext.tsx",
+            "line": 121
+          },
+          {
+            "label": "Contract \u00b7 app callback URI",
+            "path": "src/services/authRedirect.ts",
+            "line": 1
+          }
+        ],
+        "diagram": {
+          "title": "Confirm an account and apply its authenticated session",
+          "nodes": [
+            {
+              "id": "screens",
+              "label": "Register / login screens",
+              "detail": "Sign up, resend, code entry",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "auth",
+              "label": "AuthProvider",
+              "detail": "Shared auth lifecycle",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "provider",
+              "label": "Supabase Auth",
+              "detail": "Sign-up / OTP / code exchange",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "link",
+              "label": "React Native Linking",
+              "detail": "Initial URL or URL event",
+              "kind": "client",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "screens",
+              "target": "auth",
+              "label": "1 \u00b7 authentication action",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "auth",
+              "target": "provider",
+              "label": "2 \u00b7 signUp / verifyOtp",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "link",
+              "target": "auth",
+              "label": "3 \u00b7 validate link + exchange",
+              "sourceSide": "top",
+              "targetSide": "bottom",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "Supabase Auth"
+          },
+          {
+            "name": "React Native Linking"
+          },
+          {
+            "name": "React",
+            "topicId": "react"
+          }
+        ]
       },
       {
         "id": "deliver-the-catalog",
@@ -1330,7 +1691,713 @@
               }
             }
           ]
-        }
+        },
+        "decision": "Use a version cursor and transactional pages so interrupted catalog downloads resume from the last committed page."
+      },
+      {
+        "id": "configure-preferences",
+        "title": "Feature \u00b7 Workout preferences",
+        "need": "Sound, notification and rest-duration settings must be scoped to the current user and reach the running workout.",
+        "decision": "Serialize preference writes and guard their owner so rapid toggles or an account switch cannot apply stale settings to another user.",
+        "solution": "SettingsScreen loads getUserSettings() and queues updateUserSettings() calls through updateQueueRef, checking the owner before and after each write. settingsService uses SQLite for guests or an existing local preference; other account settings use Supabase user_settings. Successful updates publish global timer values into settingsStore and update sound/notification module flags. useWorkoutSession reads timer settings only when their userId matches the active user. Language and appearance use their dedicated device providers instead of relying on these account settings.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 serialized setting changes",
+            "path": "src/screens/SettingsScreen.tsx",
+            "line": 99
+          },
+          {
+            "label": "Execution \u00b7 local / remote settings",
+            "path": "src/services/settingsService.ts",
+            "line": 58
+          },
+          {
+            "label": "Consumer \u00b7 user-scoped timer state",
+            "path": "src/store/settingsStore.ts",
+            "line": 23
+          },
+          {
+            "label": "Consumer \u00b7 matching workout owner",
+            "path": "src/hooks/useWorkoutSession.ts",
+            "line": 91
+          }
+        ],
+        "diagram": {
+          "title": "Persist user settings before applying runtime preferences",
+          "nodes": [
+            {
+              "id": "screen",
+              "label": "Settings screen",
+              "detail": "Owner-checked write queue",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "service",
+              "label": "Settings service",
+              "detail": "Local preference or account",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "local",
+              "label": "SQLite preferences",
+              "detail": "Guest / existing local settings",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "remote",
+              "label": "Supabase user_settings",
+              "detail": "Other account settings",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "screen",
+              "target": "service",
+              "label": "1 \u00b7 ordered update",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "service",
+              "target": "local",
+              "label": "2a \u00b7 local preference",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "service",
+              "target": "remote",
+              "label": "2b \u00b7 account update",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "Zustand"
+          },
+          {
+            "name": "SQLite"
+          },
+          {
+            "name": "Supabase"
+          }
+        ]
+      },
+      {
+        "id": "record-workout",
+        "title": "Feature \u00b7 Workout logging and completion",
+        "need": "A workout needs editable sets, completion state and recoverable in-progress data before its result becomes history.",
+        "decision": "Keep the session draft in a persisted store, then finalize through an explicit service so editing and completed-workout persistence have distinct responsibilities.",
+        "solution": "WorkoutSessionScreen delegates set edits and Finish to useWorkoutSession. The hook updates workoutSessionStore, whose Zustand persist middleware writes selected session fields to AsyncStorage and restores them on rehydration. Finish normalizes sets and awaits syncCompletedWorkout(). Guest or already-local workouts call completeLocalWorkout() in SQLite; remote account sessions save a snapshot, finish the session, then update records and streaks through separate calls. Only success clears the draft and cancels the rest alert; failure leaves an error state. The remote calls are not one atomic transaction or the routine upload queue.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 workout actions",
+            "path": "src/screens/WorkoutSessionScreen.tsx",
+            "line": 67
+          },
+          {
+            "label": "Orchestration \u00b7 finish and cleanup",
+            "path": "src/hooks/useWorkoutSession.ts",
+            "line": 451
+          },
+          {
+            "label": "Persistence \u00b7 session draft",
+            "path": "src/store/workoutSessionStore.ts",
+            "line": 459
+          },
+          {
+            "label": "Execution \u00b7 local / remote completion",
+            "path": "src/services/workoutSyncService.ts",
+            "line": 132
+          },
+          {
+            "label": "Local result \u00b7 completed snapshot",
+            "path": "src/database/repositories/localWorkoutRepository.ts",
+            "line": 114
+          }
+        ],
+        "diagram": {
+          "title": "Persist a workout draft and finalize completed sets",
+          "nodes": [
+            {
+              "id": "screen",
+              "label": "Workout screen",
+              "detail": "Edit sets / Finish",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "hook",
+              "label": "Workout hook + store",
+              "detail": "Persisted session snapshot",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "draft",
+              "label": "AsyncStorage",
+              "detail": "Resumable workout draft",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "service",
+              "label": "Completion service",
+              "detail": "SQLite or Supabase path",
+              "kind": "service",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "screen",
+              "target": "hook",
+              "label": "1 \u00b7 edits / finish action",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "hook",
+              "target": "draft",
+              "label": "2 \u00b7 persist selected fields",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "hook",
+              "target": "service",
+              "label": "3 \u00b7 finalize; clear on success",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "Zustand"
+          },
+          {
+            "name": "AsyncStorage"
+          },
+          {
+            "name": "SQLite"
+          },
+          {
+            "name": "Supabase"
+          }
+        ]
+      },
+      {
+        "id": "rest-timers",
+        "title": "Feature \u00b7 Rest timers",
+        "need": "Rest countdowns must remain correct after navigation or backgrounding, when interval callbacks may pause.",
+        "decision": "Persist an absolute deadline and derive remaining time from the clock so delayed interval ticks do not accumulate countdown drift.",
+        "solution": "Completing a set calls getRestSecondsAfterSet(), choosing global settings when enabled or the exercise\u2019s set/exercise rest duration. startRestTimer() computes an end timestamp, saves it in workoutSessionStore and requests a rest notification. The one-second interval displays ceil((endAt \u2212 Date.now()) / 1000), clamped at zero. Rehydration, screen focus and AppState activation recalculate from that deadline. restartLastTimer() reuses the duration; finishing clears timer state. The interval drives foreground display, not reliable execution while the app is suspended.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 completed set and timer actions",
+            "path": "src/hooks/useWorkoutSession.ts",
+            "line": 349
+          },
+          {
+            "label": "Execution \u00b7 absolute deadline",
+            "path": "src/hooks/useWorkoutSession.ts",
+            "line": 399
+          },
+          {
+            "label": "Policy \u00b7 per-set / per-exercise duration",
+            "path": "src/hooks/useWorkoutSession.ts",
+            "line": 551
+          },
+          {
+            "label": "Persistence \u00b7 rest timer fields",
+            "path": "src/store/workoutSessionStore.ts",
+            "line": 462
+          },
+          {
+            "label": "Consumer \u00b7 countdown controls",
+            "path": "src/components/workout/RestTimerCard.tsx",
+            "line": 13
+          }
+        ],
+        "diagram": {
+          "title": "Restore a rest countdown from a persisted deadline",
+          "nodes": [
+            {
+              "id": "hook",
+              "label": "Workout hook",
+              "detail": "Set completed / restart",
+              "kind": "service",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "store",
+              "label": "Session store",
+              "detail": "Deadline + last duration",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "storage",
+              "label": "AsyncStorage",
+              "detail": "Persisted session fields",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "display",
+              "label": "Timer display",
+              "detail": "Clock-based remaining seconds",
+              "kind": "client",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "hook",
+              "target": "store",
+              "label": "1 \u00b7 save end timestamp",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "store",
+              "target": "storage",
+              "label": "2 \u00b7 persist deadline",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "hook",
+              "target": "display",
+              "label": "3 \u00b7 tick / focus: recalculate",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "React Native AppState"
+          },
+          {
+            "name": "Zustand"
+          },
+          {
+            "name": "AsyncStorage"
+          }
+        ]
+      },
+      {
+        "id": "rest-alerts",
+        "title": "Feature \u00b7 Rest alerts and sounds",
+        "need": "The user needs a rest-finished alert without duplicate or stale notifications after restarting a timer.",
+        "decision": "Let the operating system schedule the deadline and serialize replacements with a version guard so an older permission request cannot schedule an obsolete alert.",
+        "solution": "startRestTimer() calls scheduleRestFinishedNotification(endAt, language). The notification helper checks settings and platform, configures the Android channel before permissions, then queues cancellation and scheduling under the fixed rest-finished identifier. Version checks invalidate stale async work; cancelRestFinishedNotification() increments the version and cancels/dismisses the alert. Finishing the workout invokes cancellation. App startup initializes Expo Audio players, and completed personal-record sets can play their sound when enabled. The foreground timer-finished sound call is commented out in this revision; do not describe it as active.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 timer deadline",
+            "path": "src/hooks/useWorkoutSession.ts",
+            "line": 418
+          },
+          {
+            "label": "Execution \u00b7 permissions and versioned scheduling",
+            "path": "src/utils/notifications.ts",
+            "line": 68
+          },
+          {
+            "label": "Cancellation \u00b7 invalidate pending schedule",
+            "path": "src/utils/notifications.ts",
+            "line": 136
+          },
+          {
+            "label": "Sound \u00b7 enabled audio players",
+            "path": "src/utils/sounds.ts",
+            "line": 32
+          }
+        ],
+        "diagram": {
+          "title": "Replace a rest alert safely through the native notification API",
+          "nodes": [
+            {
+              "id": "hook",
+              "label": "Workout hook",
+              "detail": "Start / finish rest",
+              "kind": "service",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "helper",
+              "label": "Notification helper",
+              "detail": "Serialized queue + version",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "os",
+              "label": "Expo Notifications / OS",
+              "detail": "Channel, permission, schedule",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "audio",
+              "label": "Expo Audio",
+              "detail": "Personal-record sound",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "hook",
+              "target": "helper",
+              "label": "1 \u00b7 schedule / cancel",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "helper",
+              "target": "os",
+              "label": "2 \u00b7 replace fixed alert ID",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "hook",
+              "target": "audio",
+              "label": "Separate \u00b7 completed PR set",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 230.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "Expo Notifications"
+          },
+          {
+            "name": "Expo Audio"
+          },
+          {
+            "name": "React Native"
+          }
+        ]
+      },
+      {
+        "id": "history-and-progress",
+        "title": "Feature \u00b7 History and personal records",
+        "need": "Completed workouts must be visible as history and exercise progress, including records stored on the device.",
+        "decision": "Compose local and remote read models so the UI can show device-owned history without pretending it was uploaded to the cloud.",
+        "solution": "HistoryScreen and ProgressScreen refresh on focus. historyService reads SQLite history first; guests return that list, while accounts add Supabase completed sessions and sort the combined results. progressService derives local best sets from weight \u00d7 reps, merges them with account records by exercise ID and keeps the higher volume. Exercise progress points combine available local and remote sets in date order. These are read-time combinations, not a synchronization protocol; remote query failures surface as screen errors. Saved workout name snapshots preserve the meaning of earlier sessions.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 focus refresh for history",
+            "path": "src/screens/HistoryScreen.tsx",
+            "line": 46
+          },
+          {
+            "label": "Caller \u00b7 personal records",
+            "path": "src/screens/ProgressScreen.tsx",
+            "line": 25
+          },
+          {
+            "label": "Execution \u00b7 combined history",
+            "path": "src/services/historyService.ts",
+            "line": 10
+          },
+          {
+            "label": "Execution \u00b7 merge best local / remote sets",
+            "path": "src/services/progressService.ts",
+            "line": 38
+          }
+        ],
+        "diagram": {
+          "title": "Read local history and merge account progress for display",
+          "nodes": [
+            {
+              "id": "screen",
+              "label": "History / progress screens",
+              "detail": "Refresh when focused",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "service",
+              "label": "History / progress services",
+              "detail": "Compose and sort read models",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "local",
+              "label": "SQLite workout history",
+              "detail": "Local completed sets",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "remote",
+              "label": "Supabase history / records",
+              "detail": "Account data when available",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "screen",
+              "target": "service",
+              "label": "1 \u00b7 load for current user",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "service",
+              "target": "local",
+              "label": "2 \u00b7 read local history",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "service",
+              "target": "remote",
+              "label": "3 \u00b7 account: query + merge",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "SQLite"
+          },
+          {
+            "name": "Supabase"
+          },
+          {
+            "name": "React",
+            "topicId": "react"
+          }
+        ]
+      },
+      {
+        "id": "profile-and-weight",
+        "title": "Feature \u00b7 Profile and weight tracking",
+        "need": "Personal details and dated weight entries need user-scoped persistence for guests as well as authenticated accounts.",
+        "decision": "Keep profile state separate from the weight time series so updating current information does not erase historical measurements.",
+        "solution": "PersonalInformationScreen uses useProfile, which delegates profile and weight operations to profileService. Profiles use a local preference for guests or an existing local profile; other accounts upsert Supabase profiles. New guest weight entries receive a UUID and timestamp in SQLite preferences, while new account entries use weight_logs. Reading account weights merges remote and local entries, sorts them and limits the result to ten. Deletion selects the local or remote path for the entry. Guest attachment can retain local measurements under the account; this does not upload them automatically.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 profile form and weight entries",
+            "path": "src/screens/PersonalInformationScreen.tsx",
+            "line": 34
+          },
+          {
+            "label": "Orchestration \u00b7 profile actions",
+            "path": "src/hooks/useProfile.ts",
+            "line": 15
+          },
+          {
+            "label": "Execution \u00b7 profile persistence",
+            "path": "src/services/profileService.ts",
+            "line": 35
+          },
+          {
+            "label": "Execution \u00b7 dated weight entry",
+            "path": "src/services/profileService.ts",
+            "line": 77
+          }
+        ],
+        "diagram": {
+          "title": "Persist profile edits and dated weight measurements",
+          "nodes": [
+            {
+              "id": "screen",
+              "label": "Personal information",
+              "detail": "Profile form / weight log",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "service",
+              "label": "Profile service",
+              "detail": "User-scoped persistence choice",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "local",
+              "label": "SQLite preferences",
+              "detail": "Guest profile / weight entries",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            },
+            {
+              "id": "remote",
+              "label": "Supabase tables",
+              "detail": "profiles / weight_logs",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "screen",
+              "target": "service",
+              "label": "1 \u00b7 save / read / delete",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "service",
+              "target": "local",
+              "label": "2a \u00b7 local profile or guest",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 550.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "service",
+              "target": "remote",
+              "label": "2b \u00b7 account table operation",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 870.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "SQLite"
+          },
+          {
+            "name": "Supabase"
+          },
+          {
+            "name": "React",
+            "topicId": "react"
+          }
+        ]
       },
       {
         "id": "verify-and-deliver",
@@ -1470,7 +2537,8 @@
               }
             }
           ]
-        }
+        },
+        "decision": "Test SQL invariants with an in-memory adapter, then verify native behavior separately because the two execution environments differ."
       }
     ]
   },
@@ -1584,7 +2652,8 @@
               }
             }
           ]
-        }
+        },
+        "decision": "Use delegated authorization with minimum scopes so the ecommerce never needs the merchant\u2019s provider password."
       },
       {
         "id": "register-client",
@@ -1676,7 +2745,8 @@
               }
             }
           ]
-        }
+        },
+        "decision": "Use fixed server-side client configuration to prevent browser input from choosing a callback or credential destination."
       },
       {
         "id": "start-authorization",
@@ -1781,7 +2851,8 @@
               "style": "response"
             }
           ]
-        }
+        },
+        "decision": "Combine state, PKCE and an expiring attempt to bind consent to the initiating session and code verifier."
       },
       {
         "id": "validate-callback",
@@ -1896,7 +2967,8 @@
               "style": "failure"
             }
           ]
-        }
+        },
+        "decision": "Validate and atomically claim the callback attempt before exchanging its code to prevent cross-store linking and replay."
       },
       {
         "id": "exchange-and-store",
@@ -1988,7 +3060,8 @@
               }
             }
           ]
-        }
+        },
+        "decision": "Keep credentials encrypted behind a restricted repository so the browser receives connection status rather than tokens."
       },
       {
         "id": "use-and-refresh",
@@ -2110,7 +3183,8 @@
               ]
             }
           ]
-        }
+        },
+        "decision": "Coordinate refresh per connection to avoid competing token rotations; retry API mutations only when their contract makes it safe."
       },
       {
         "id": "disconnect-and-test",
@@ -2234,7 +3308,8 @@
               }
             }
           ]
-        }
+        },
+        "decision": "Disable the connection before revocation and test failure transitions so disconnect stops new delegated work even if the provider is unavailable."
       }
     ]
   }
