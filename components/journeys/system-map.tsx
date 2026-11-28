@@ -85,10 +85,10 @@ function Graph({ diagram, title }: { diagram: Snapshot; title: string }) {
             />
           )}
           {node.kind === 'queue' && <path className="graph-queue-bars" d="M8 8 V72 M14 8 V72" />}
-          <text x="16" y="32">
+          <text x="16" y={node.kind === 'database' ? 44 : 32}>
             {node.label}
           </text>
-          <text className="graph-detail" x="16" y="56">
+          <text className="graph-detail" x="16" y={node.kind === 'database' ? 66 : 56}>
             {node.detail}
           </text>
         </g>
