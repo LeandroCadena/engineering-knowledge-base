@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JourneyTimeline } from '@/components/journeys/journey-timeline';
-import { SystemMap } from '@/components/journeys/system-map';
 import { getJourney, journeys, journeyKindLabels, journeyMinutes } from '@/lib/journeys';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -51,7 +50,6 @@ export default async function JourneyPage({ params }: Props) {
           </a>
         )}
       </header>
-      <SystemMap diagram={journey.diagram} />
       <details className="journey-contents">
         <summary>Milestones in this journey</summary>
         <nav aria-label="Milestones">

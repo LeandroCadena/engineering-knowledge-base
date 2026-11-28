@@ -668,62 +668,7 @@ html {
   text-underline-offset: 4px;
   font-size: 0.9375rem;
 }
-.journey-system-map {
-  margin-top: 36px;
-  padding: 24px;
-  border: 1px solid #34343b;
-  border-radius: 14px;
-  background: #111114;
-}
-.journey-system-map figcaption {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #e4e4e7;
-  margin-bottom: 20px;
-}
-.journey-system-map > ol {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-.journey-system-map li {
-  min-width: 0;
-  position: relative;
-}
-.journey-system-node {
-  border-left: 2px solid var(--journey-accent);
-  background: #1b1b20;
-  padding: 14px;
-  height: calc(100% - 48px);
-  min-height: 100px;
-}
-.journey-system-node strong {
-  display: block;
-  font-size: 0.9375rem;
-  color: #e4e4e7;
-}
-.journey-system-node span {
-  display: block;
-  margin-top: 6px;
-  color: #a1a1aa;
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-.journey-system-connection {
-  margin-top: 10px;
-  color: var(--journey-accent);
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-.journey-system-connection::before {
-  content: '';
-  display: inline-block;
-  width: 14px;
-  height: 1px;
-  background: var(--journey-accent);
-  margin-right: 7px;
-  vertical-align: middle;
-}
+
 .journey-contents {
   margin-top: 28px;
   border-bottom: 1px solid #34343b;
@@ -913,4 +858,122 @@ html {
   .journey-card {
     transition: none;
   }
+}
+
+.journey-growth-map {
+  margin: 1.5rem 0;
+  border: 1px solid #3f3f46;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #18181b;
+}
+.journey-growth-map svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.graph-node rect {
+  fill: #27272a;
+  stroke: #71717a;
+  stroke-width: 1.5;
+}
+.graph-node.is-added rect {
+  stroke: var(--journey-accent, #34d399);
+  stroke-width: 2;
+}
+.graph-node text {
+  fill: #fafafa;
+  font-size: 16px;
+  font-weight: 600;
+}
+.graph-node .graph-detail {
+  fill: #a1a1aa;
+  font-size: 13px;
+  font-weight: 400;
+}
+.graph-edge {
+  stroke: #71717a;
+}
+.graph-edge.is-added {
+  stroke: var(--journey-accent, #34d399);
+}
+.graph-edge polyline {
+  fill: none;
+  stroke-width: 2;
+}
+.graph-edge text {
+  fill: #d4d4d8;
+  stroke: #18181b;
+  stroke-width: 5px;
+  paint-order: stroke;
+  font-size: 13px;
+}
+.journey-growth-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  color: #a1a1aa;
+  font-size: 12px;
+  border-top: 1px solid #3f3f46;
+}
+.journey-growth-map figcaption i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  background: var(--journey-accent, #34d399);
+  border-radius: 50%;
+}
+.journey-growth-map button {
+  cursor: pointer;
+  color: #fafafa;
+  border: 1px solid #52525b;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.journey-growth-map button:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 3px;
+}
+.journey-map-dialog {
+  margin: auto;
+  width: min(1200px, 94vw);
+  max-width: 94vw;
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid #52525b;
+  border-radius: 12px;
+  background: #18181b;
+  color: #fafafa;
+}
+.journey-map-dialog::backdrop {
+  background: #000b;
+}
+.journey-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+.journey-map-toolbar h2 {
+  font-size: 16px;
+}
+.journey-map-scroll {
+  overflow: auto;
+  max-height: 72vh;
+}
+.journey-map-scroll svg {
+  min-width: 960px;
+}
+.journey-tags a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.journey-tags small {
+  color: #a1a1aa;
+  font-size: 11px;
 }
