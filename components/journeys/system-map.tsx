@@ -12,10 +12,23 @@ function Graph({ diagram, title }: { diagram: Snapshot; title: string }) {
     y: node.y + (side === 'top' ? 0 : side === 'bottom' ? 80 : 40),
   });
   return (
-    <svg viewBox={`0 0 960 ${height}`} role="img" aria-labelledby={`${id}-title`}>
+    <svg
+      viewBox={`0 0 960 ${height}`}
+      role="img"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-description`}
+    >
       <title id={`${id}-title`}>
         {title}. {diagram.nodes.map((node) => node.label).join(', ')}
       </title>
+      <desc id={`${id}-description`}>
+        {diagram.edges
+          .map(
+            (edge) =>
+              `${diagram.nodes.find((node) => node.id === edge.source)?.label} to ${diagram.nodes.find((node) => node.id === edge.target)?.label}: ${edge.label}`,
+          )
+          .join('. ')}
+      </desc>
       <defs>
         <marker
           id={`${id}-arrow`}
@@ -38,7 +51,8 @@ function Graph({ diagram, title }: { diagram: Snapshot; title: string }) {
           port(target, edge.targetSide),
         ];
         return (
-          <g key={edge.id} className={edge.added ? 'graph-edge is-added' : 'graph-edge'}>
+          <g key={edge.id} className={`graph-edge graph-edge-${edge.style ?? 'request'}`}>
+            <title>{`${source.label} → ${target.label}: ${edge.label}`}</title>
             <polyline
               points={points.map((point) => `${point.x},${point.y}`).join(' ')}
               markerEnd={`url(#${id}-arrow)`}
@@ -55,9 +69,22 @@ function Graph({ diagram, title }: { diagram: Snapshot; title: string }) {
         <g
           key={node.id}
           transform={`translate(${node.x} ${node.y})`}
-          className={node.added ? 'graph-node is-added' : 'graph-node'}
+          className={`graph-node graph-node-${node.kind}`}
         >
-          <rect width="240" height="80" rx="10" />
+          {node.kind === 'database' ? (
+            <>
+              <path className="graph-shape" d="M0 12 C0 -4 240 -4 240 12 V68 C240 84 0 84 0 68 Z" />
+              <path className="graph-db-rim" d="M0 12 C0 28 240 28 240 12" />
+            </>
+          ) : (
+            <rect
+              className="graph-shape"
+              width="240"
+              height="80"
+              rx={node.kind === 'external' ? 24 : 10}
+            />
+          )}
+          {node.kind === 'queue' && <path className="graph-queue-bars" d="M8 8 V72 M14 8 V72" />}
           <text x="16" y="32">
             {node.label}
           </text>
@@ -78,7 +105,8 @@ export function SystemMap({ diagram, title }: { diagram: Snapshot; title: string
       <Graph diagram={diagram} title={title} />
       <figcaption>
         <span>
-          <i aria-hidden="true" /> Added in this step · Earlier components stay in place
+          <i aria-hidden="true" /> Solid arrows: calls / writes · Dashed: return / deferred · Amber:
+          failure
         </span>
         <button type="button" onClick={() => dialog.current?.showModal()}>
           Expand diagram

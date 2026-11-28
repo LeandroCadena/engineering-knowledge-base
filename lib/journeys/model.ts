@@ -1,10 +1,34 @@
+export type JourneyDiagram = {
+  title: string;
+  nodes: {
+    id: string;
+    label: string;
+    detail: string;
+    kind: 'client' | 'service' | 'database' | 'queue' | 'external';
+    x: number;
+    y: number;
+  }[];
+  edges: {
+    id: string;
+    source: string;
+    target: string;
+    label: string;
+    style?: 'response' | 'failure';
+    sourceSide: 'left' | 'right' | 'top' | 'bottom';
+    targetSide: 'left' | 'right' | 'top' | 'bottom';
+    via?: { x: number; y: number }[];
+    labelPosition?: { x: number; y: number };
+  }[];
+};
+
 export type JourneyStep = {
   id: string;
   title: string;
   need: string;
   solution: string;
   technologies: { name: string; topicId?: string }[];
-  codeFiles: { label: string; path: string }[];
+  codeFiles: { label: string; path: string; line?: number }[];
+  diagram: JourneyDiagram;
 };
 
 export type Journey = {
@@ -18,27 +42,6 @@ export type Journey = {
   topicIds: string[];
   repository?: { name: string; revision: string };
   references: { label: string; url: string }[];
-  diagram: {
-    nodes: {
-      id: string;
-      label: string;
-      detail: string;
-      introducedAt: string;
-      x: number;
-      y: number;
-    }[];
-    edges: {
-      id: string;
-      source: string;
-      target: string;
-      label: string;
-      introducedAt: string;
-      sourceSide: 'left' | 'right' | 'top' | 'bottom';
-      targetSide: 'left' | 'right' | 'top' | 'bottom';
-      via?: { x: number; y: number }[];
-      labelPosition?: { x: number; y: number };
-    }[];
-  };
   steps: JourneyStep[];
 };
 
@@ -60,16 +63,18 @@ export function journeyMinutes(journey: Journey) {
       step.title,
       step.need,
       step.solution,
+      step.diagram.title,
+      ...step.diagram.edges.map((edge) => edge.label),
       ...step.technologies.map((technology) => technology.name),
     ]),
   ].join(' ');
   return Math.max(1, Math.ceil(text.split(/\s+/).length / 180 + journey.steps.length * 0.5));
 }
 
-export function codeHref(journey: Journey, filePath: string) {
+export function codeHref(journey: Journey, filePath: string, line?: number) {
   if (!journey.repository) throw new Error('Code references require a repository');
   const path = filePath.split('/').map(encodeURIComponent).join('/');
-  return `https://github.com/${journey.repository.name}/blob/${journey.repository.revision}/${path}`;
+  return `https://github.com/${journey.repository.name}/blob/${journey.repository.revision}/${path}${line ? `#L${line}` : ''}`;
 }
 
 export function journeySearchEntries(journeys: Journey[]) {
@@ -88,6 +93,8 @@ export function journeySearchEntries(journeys: Journey[]) {
         step.title,
         step.need,
         step.solution,
+        step.diagram.title,
+        ...step.diagram.edges.map((edge) => edge.label),
         ...step.technologies.map((technology) => technology.name),
       ]),
     ].join(' '),
@@ -95,20 +102,9 @@ export function journeySearchEntries(journeys: Journey[]) {
 }
 
 export function diagramAtStep(journey: Journey, stepId: string) {
-  const index = journey.steps.findIndex((step) => step.id === stepId);
-  if (index < 0) throw new Error(`Unknown milestone: ${stepId}`);
-  const visible = (introducedAt: string) => {
-    const position = journey.steps.findIndex((step) => step.id === introducedAt);
-    return position >= 0 && position <= index;
-  };
-  return {
-    nodes: journey.diagram.nodes
-      .filter((node) => visible(node.introducedAt))
-      .map((node) => ({ ...node, added: node.introducedAt === stepId })),
-    edges: journey.diagram.edges
-      .filter((edge) => visible(edge.introducedAt))
-      .map((edge) => ({ ...edge, added: edge.introducedAt === stepId })),
-  };
+  const step = journey.steps.find((step) => step.id === stepId);
+  if (!step) throw new Error(`Unknown milestone: ${stepId}`);
+  return step.diagram;
 }
 
 export function technologyReading<T extends { id: string; contentPath: string | null }>(

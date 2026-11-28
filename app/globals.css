@@ -977,3 +977,30 @@ html {
   color: #a1a1aa;
   font-size: 11px;
 }
+
+.graph-node .graph-shape {
+  fill: #27272a;
+  stroke: var(--journey-accent, #34d399);
+  stroke-width: 1.5;
+}
+.graph-node-external .graph-shape {
+  stroke: #a1a1aa;
+}
+.graph-db-rim,
+.graph-queue-bars {
+  fill: none;
+  stroke: var(--journey-accent, #34d399);
+  stroke-width: 1.5;
+}
+.graph-edge-response polyline {
+  stroke-dasharray: 6 5;
+}
+.graph-edge-failure {
+  stroke: #fbbf24;
+}
+.graph-edge-failure polyline {
+  stroke-dasharray: 4 4;
+}
+.graph-edge-failure text {
+  fill: #fbbf24;
+}
