@@ -25,6 +25,7 @@ export type JourneyStep = {
   id: string;
   title: string;
   need: string;
+  decision: string;
   solution: string;
   technologies: { name: string; topicId?: string }[];
   codeFiles: { label: string; path: string; line?: number }[];
@@ -62,6 +63,7 @@ export function journeyMinutes(journey: Journey) {
     ...journey.steps.flatMap((step) => [
       step.title,
       step.need,
+      step.decision,
       step.solution,
       step.diagram.title,
       ...step.diagram.edges.map((edge) => edge.label),
@@ -92,6 +94,7 @@ export function journeySearchEntries(journeys: Journey[]) {
       ...journey.steps.flatMap((step) => [
         step.title,
         step.need,
+        step.decision,
         step.solution,
         step.diagram.title,
         ...step.diagram.edges.map((edge) => edge.label),
@@ -112,4 +115,34 @@ export function technologyReading<T extends { id: string; contentPath: string | 
   topics: T[],
 ) {
   return topics.find((topic) => topic.id === technology.topicId && Boolean(topic.contentPath));
+}
+
+// Include routed connectors and labels, not only node boxes, in the SVG viewport.
+export function diagramFrame(diagram: JourneyDiagram) {
+  let left = 0,
+    top = 0,
+    right = 960,
+    bottom = 180;
+  for (const node of diagram.nodes) {
+    left = Math.min(left, node.x - 24);
+    top = Math.min(top, node.y - 24);
+    right = Math.max(right, node.x + 264);
+    bottom = Math.max(bottom, node.y + 112);
+  }
+  for (const edge of diagram.edges) {
+    for (const point of edge.via ?? []) {
+      left = Math.min(left, point.x - 24);
+      top = Math.min(top, point.y - 24);
+      right = Math.max(right, point.x + 24);
+      bottom = Math.max(bottom, point.y + 24);
+    }
+    if (edge.labelPosition) {
+      const halfWidth = edge.label.length * 3.6;
+      left = Math.min(left, edge.labelPosition.x - halfWidth - 16);
+      top = Math.min(top, edge.labelPosition.y - 28);
+      right = Math.max(right, edge.labelPosition.x + halfWidth + 16);
+      bottom = Math.max(bottom, edge.labelPosition.y + 16);
+    }
+  }
+  return { x: left, y: top, width: right - left, height: bottom - top };
 }

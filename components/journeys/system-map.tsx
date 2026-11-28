@@ -1,19 +1,19 @@
 'use client';
 
 import { useId, useRef } from 'react';
-import type { diagramAtStep } from '@/lib/journeys/model';
+import { diagramFrame, type diagramAtStep } from '@/lib/journeys/model';
 
 type Snapshot = ReturnType<typeof diagramAtStep>;
 function Graph({ diagram, title }: { diagram: Snapshot; title: string }) {
   const id = useId();
-  const height = Math.max(...diagram.nodes.map((node) => node.y + 120), 180);
+  const frame = diagramFrame(diagram);
   const port = (node: Snapshot['nodes'][number], side: string) => ({
     x: node.x + (side === 'left' ? 0 : side === 'right' ? 240 : 120),
     y: node.y + (side === 'top' ? 0 : side === 'bottom' ? 80 : 40),
   });
   return (
     <svg
-      viewBox={`0 0 960 ${height}`}
+      viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
       role="img"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}

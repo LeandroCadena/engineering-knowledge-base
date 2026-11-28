@@ -19,6 +19,7 @@ export function JourneyTimeline({ journey }: { journey: Journey }) {
             </div>
             <div className="journey-step-body">
               <p className="journey-step-summary">{step.need}</p>
+              <p className="journey-step-decision">{step.decision}</p>
               <p>{step.solution}</p>
               <ul className="journey-tags" aria-label="Technologies used in this milestone">
                 {step.technologies.map((technology) => {
@@ -41,7 +42,7 @@ export function JourneyTimeline({ journey }: { journey: Journey }) {
                 <div className="journey-step-links journey-source-links">
                   <ul>
                     {step.codeFiles.map((file) => (
-                      <li key={file.path}>
+                      <li key={`${file.path}:${file.line ?? 0}`}>
                         <a
                           href={codeHref(journey, file.path, file.line)}
                           target="_blank"
