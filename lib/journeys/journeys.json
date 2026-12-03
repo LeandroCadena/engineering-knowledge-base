@@ -3,14 +3,14 @@
     "slug": "peak-progress",
     "title": "Building PeakProgress",
     "kind": "project",
-    "summary": "Trace a mobile fitness app from startup and preferences to routine sync, workout logging, rest timers and progress.",
+    "summary": "Trace Gym Time startup, Google/email sign-in, routine sync, workout logging, rest timers and progress.",
     "outcome": "Understand how local persistence, account state, language, appearance, workout sessions, rest alerts and cloud synchronization cooperate in a working mobile app.",
-    "context": "PeakProgress became Gym Time. This learning sequence follows the repository implementation at the linked revision. It groups related decisions into milestones rather than reconstructing commit chronology.",
+    "context": "PeakProgress became Gym Time. This walkthrough follows feat/workout-routine-polish at the linked commit, including Google sign-in; that revision is newer than main. Milestones group related implementation decisions rather than reconstructing commit chronology.",
     "technologies": ["React Native", "Expo", "SQLite", "Supabase", "TypeScript"],
     "topicIds": ["typescript", "react", "postgresql", "distributed-systems", "jest"],
     "repository": {
       "name": "LeandroCadena/PeakProgress",
-      "revision": "bb570bac995bc057fb783abb772dd518c693a5b2"
+      "revision": "fe063d0d1839e97df71ecd2ae0d1c76a66515540"
     },
     "references": [],
     "steps": [
@@ -33,7 +33,7 @@
           {
             "label": "Entry \u00b7 provider order",
             "path": "App.tsx",
-            "line": 32
+            "line": 33
           },
           {
             "label": "Caller \u00b7 startup effect and retry",
@@ -52,7 +52,7 @@
           }
         ],
         "need": "The app must prepare local storage before account restoration, navigation or background synchronization can use it.",
-        "solution": "On mount, App.tsx renders DatabaseProvider inside the language and theme providers. Its effect awaits getDatabase(), then verifyDatabase(); only a ready result renders AuthProvider, SyncCoordinator and AppNavigator. Loading and failure render StartupScreen instead, with an explicit retry action. getDatabase shares one initialization promise so concurrent callers do not open separate connections; an initialization failure clears that promise for retry. This is an asynchronous startup gate, not a synchronous database call.",
+        "solution": "On mount, App.tsx renders DatabaseProvider inside the language and theme providers. Its effect awaits getDatabase(), then verifyDatabase(); only a ready result renders AuthProvider, BodyProfileProvider, SyncCoordinator and AppNavigator. Loading and failure render StartupScreen instead, with an explicit retry action. getDatabase shares one initialization promise so concurrent callers do not open separate connections; an initialization failure clears that promise for retry. This is an asynchronous startup gate, not a synchronous database call.",
         "diagram": {
           "title": "Prepare storage before rendering the app",
           "nodes": [
@@ -163,12 +163,12 @@
           {
             "label": "Entry \u00b7 provider ownership",
             "path": "App.tsx",
-            "line": 30
+            "line": 31
           },
           {
             "label": "Caller \u00b7 language selection",
             "path": "src/screens/SettingsScreen.tsx",
-            "line": 214
+            "line": 257
           },
           {
             "label": "Execution \u00b7 restore, persist and translate",
@@ -284,7 +284,7 @@
           {
             "label": "Caller \u00b7 appearance selection",
             "path": "src/screens/SettingsScreen.tsx",
-            "line": 188
+            "line": 247
           },
           {
             "label": "Execution \u00b7 theme preference and tokens",
@@ -406,12 +406,12 @@
           {
             "label": "Caller \u00b7 Start action",
             "path": "src/screens/RoutineDetailScreen.tsx",
-            "line": 87
+            "line": 94
           },
           {
             "label": "Orchestration \u00b7 guard, create, navigate",
             "path": "src/hooks/useRoutineDetail.ts",
-            "line": 467
+            "line": 471
           },
           {
             "label": "Branch \u00b7 guest or account persistence",
@@ -564,11 +564,11 @@
           {
             "label": "Consumer \u00b7 local repository",
             "path": "src/database/repositories/routineRepository.ts",
-            "line": 41
+            "line": 42
           }
         ],
         "need": "A newly installed or upgraded app needs the expected SQLite schema before repositories can read or write local data.",
-        "solution": "DatabaseProvider calls getDatabase(); initializeDatabase() awaits openDatabaseAsync() and runMigrations(db). The migration runner enables foreign keys, reads PRAGMA user_version and applies missing upgrades plus the new version inside withExclusiveTransactionAsync(). A matching version skips upgrades; a newer unsupported version fails startup. SQL failure rolls back the transaction, closes the failed connection and leaves the startup retry available. These are execAsync/getFirstAsync calls awaited in order, not Sync APIs: ordered completion is required, while asynchronous I/O avoids using blocking SQLite calls on the JavaScript thread.",
+        "solution": "DatabaseProvider calls getDatabase(); initializeDatabase() awaits openDatabaseAsync() and runMigrations(db). The migration runner enables foreign keys, reads PRAGMA user_version and applies missing upgrades plus the new version inside withExclusiveTransactionAsync(). A matching version skips upgrades; a newer unsupported version fails startup. SQL failure rolls back the transaction, closes the failed connection and leaves the startup retry available. These are execAsync/getFirstAsync calls awaited in order, not Sync APIs: ordered completion is required, while asynchronous I/O avoids using blocking SQLite calls on the JavaScript thread. Schema v13 adds routine cover_key; v14 adds exercise-media variant columns.",
         "diagram": {
           "title": "Run migrations during database initialization",
           "nodes": [
@@ -688,17 +688,17 @@
           {
             "label": "Caller \u00b7 Save action",
             "path": "src/screens/RoutineDetailScreen.tsx",
-            "line": 134
+            "line": 141
           },
           {
             "label": "Orchestration \u00b7 snapshot and UUID",
             "path": "src/hooks/useRoutineDetail.ts",
-            "line": 389
+            "line": 392
           },
           {
             "label": "Execution \u00b7 routine and queue transaction",
             "path": "src/database/repositories/routineRepository.ts",
-            "line": 22
+            "line": 23
           },
           {
             "label": "Queue write \u00b7 same transaction",
@@ -707,7 +707,7 @@
           }
         ],
         "need": "Pressing Save must persist the edited routine and its upload intent together, while detecting an editor based on stale data.",
-        "solution": "RoutineDetailScreen calls useRoutineDetail.saveRoutineChanges(). The hook validates the name, snapshots Zustand state and awaits saveLocalRoutine() with a UUID and the editor\u2019s baseRemoteVersion. The repository uses getDatabase() and one exclusive SQLite transaction to check ownership/version, replace routine rows and enqueue the serialized snapshot. Only an unattempted pending upsert can be consolidated. Both writes commit together or roll back; the hook then updates the saved editor state without erasing newer edits. The Async SQLite calls are local I/O; the sync operation is durable data for later network synchronization, not an immediate upload.",
+        "solution": "RoutineDetailScreen calls useRoutineDetail.saveRoutineChanges(). The hook validates the name, snapshots Zustand state including its selected cover and awaits saveLocalRoutine() with a UUID and the editor\u2019s baseRemoteVersion. The repository uses getDatabase() and one exclusive SQLite transaction to check ownership/version, replace routine rows and enqueue the serialized snapshot. Only an unattempted pending upsert can be consolidated. Both writes commit together or roll back; the hook then updates the saved editor state without erasing newer edits. The Async SQLite calls are local I/O; the sync operation is durable data for later network synchronization, not an immediate upload.",
         "diagram": {
           "title": "Save locally and persist upload intent atomically",
           "nodes": [
@@ -862,7 +862,7 @@
           {
             "label": "Consumer \u00b7 claim then send",
             "path": "src/services/sync/routineSyncWorker.ts",
-            "line": 106
+            "line": 119
           }
         ],
         "need": "Pending routine operations should leave the device only when an authenticated session, internet access and foreground execution are available.",
@@ -1003,12 +1003,12 @@
           {
             "label": "Caller \u00b7 claimed operation and acknowledgement",
             "path": "src/services/sync/routineSyncWorker.ts",
-            "line": 106
+            "line": 119
           },
           {
             "label": "Transport \u00b7 Supabase RPC",
             "path": "src/services/sync/routineSyncRpcService.ts",
-            "line": 60
+            "line": 64
           },
           {
             "label": "Server \u00b7 authenticated transaction",
@@ -1019,10 +1019,15 @@
             "label": "Local result \u00b7 lease-checked acknowledgement",
             "path": "src/database/repositories/syncQueueRepository.ts",
             "line": 492
+          },
+          {
+            "label": "Server \u00b7 current cover wrapper",
+            "path": "supabase/migrations/20261115003100_more_routine_cover_combinations.sql",
+            "line": 8
           }
         ],
         "need": "A retried routine upload must not apply twice, and an outdated edit must not overwrite a newer server version.",
-        "solution": "The worker passes the claimed operation ID, expected version and persisted payload to applyRoutineSyncOperation(). Its Supabase client calls apply_routine_sync_operation; the SQL function derives the user from auth.uid(), checks ownership and coordinates access with transaction locks. Routine writes and the operation receipt commit atomically. A repeated applied ID returns its recorded result; a stale version returns conflict. The worker acknowledges applied/already_applied in SQLite only while it owns the lease. The client adapter validates response shape and separates transport failures from other errors, so retry decisions stay in the worker.",
+        "solution": "The worker passes the claimed operation ID, expected version and persisted payload to applyRoutineSyncOperation(). Its Supabase client calls apply_routine_sync_operation; the SQL function derives the user from auth.uid(), checks ownership and coordinates access with transaction locks. Routine writes and the operation receipt commit atomically. A repeated applied ID returns its recorded result; a stale version returns conflict. The worker acknowledges applied/already_applied in SQLite only while it owns the lease. The client adapter validates response shape and separates transport failures from other errors, so retry decisions stay in the worker. The current RPC wrapper validates the cover, delegates versioning to v1 and writes cover_key only for a newly applied upsert.",
         "diagram": {
           "title": "Apply a routine operation across the device/cloud boundary",
           "nodes": [
@@ -1139,7 +1144,7 @@
           {
             "label": "Caller \u00b7 failure/result classification",
             "path": "src/services/sync/routineSyncWorker.ts",
-            "line": 106
+            "line": 119
           },
           {
             "label": "Execution \u00b7 delayed retry state",
@@ -1291,7 +1296,7 @@
           {
             "label": "Orchestration \u00b7 attach before publishing session",
             "path": "src/context/AuthContext.tsx",
-            "line": 39
+            "line": 40
           },
           {
             "label": "Execution \u00b7 ownership transaction",
@@ -1418,40 +1423,156 @@
         "decision": "Attach guest ownership in one transaction before publishing the account session, avoiding partially reassigned data."
       },
       {
-        "id": "confirm-account",
-        "title": "Feature \u00b7 Account confirmation",
-        "need": "New accounts need email confirmation, with a way to handle either an app link or a manually entered confirmation code.",
-        "decision": "Centralize authentication in AuthProvider so link handling and screen actions share one session and guest-attachment lifecycle.",
-        "solution": "RegisterScreen calls AuthContext.signUp(), passing the language and gymtime://auth/confirm redirect. AuthProvider handles both the initial URL and Linking events, checks the exact confirmation route and exchanges its code for a session. LoginScreen also exposes resendConfirmation() and confirmEmailCode(), which call Supabase Auth resend and verifyOtp. Auth state changes feed applySession(), including guest-data attachment before exposing the account. Invalid confirmation links become a visible issue with recovery. The matching app scheme and provider redirect configuration are required; the client handler alone does not configure the provider.",
-        "codeFiles": [
+        "id": "google-sign-in",
+        "title": "Feature \u00b7 Google sign-in",
+        "need": "An Android user should be able to enter with Google without creating an app password, while retaining data created as a guest.",
+        "decision": "Use Google\u2019s native ID token with Supabase Auth: federated identity establishes the app session without requesting access to Gmail or Drive.",
+        "solution": "LoginScreen calls signInWithGoogle(); googleSignIn.ts loads the native GoogleSignin library, configures the Web client ID and checks Play Services before signIn(). Cancellation returns null. The returned ID token goes to supabase.auth.signInWithIdToken({ provider: \"google\", token }); the auth listener then applies the session and attaches guest data. The button requires Android plus EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID. README documents consent configuration, Web/Android OAuth clients, package/SHA-1 and a native rebuild. Keep the client secret in Supabase. This is OAuth 2.0/OpenID Connect sign-in through the native SDK, not the browser PKCE redirect used by the email-confirmation handler.",
+        "technologies": [
           {
-            "label": "Caller \u00b7 account creation",
-            "path": "src/screens/RegisterScreen.tsx",
-            "line": 17
+            "name": "OAuth 2.0 / OpenID Connect",
+            "topicId": "oauth-2"
           },
           {
-            "label": "Caller \u00b7 manual code / resend",
+            "name": "Supabase Auth"
+          },
+          {
+            "name": "React Native Google Sign-In"
+          }
+        ],
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 Google button and pending guard",
             "path": "src/screens/LoginScreen.tsx",
             "line": 25
           },
           {
-            "label": "Execution \u00b7 link and session handling",
-            "path": "src/context/AuthContext.tsx",
-            "line": 121
+            "label": "Native identity \u00b7 Google ID token",
+            "path": "src/services/googleSignIn.ts",
+            "line": 7
           },
           {
-            "label": "Contract \u00b7 app callback URI",
+            "label": "Session \u00b7 exchange Google identity",
+            "path": "src/context/AuthContext.tsx",
+            "line": 167
+          },
+          {
+            "label": "Configuration \u00b7 OAuth clients / SHA-1 / EAS",
+            "path": "README.md",
+            "line": 234
+          }
+        ],
+        "diagram": {
+          "title": "Exchange native Google identity for a Supabase app session",
+          "nodes": [
+            {
+              "id": "app",
+              "label": "Android sign-in screen",
+              "detail": "One pending Google request",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "sdk",
+              "label": "Native Google SDK",
+              "detail": "Play Services / account picker",
+              "kind": "external",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "auth",
+              "label": "AuthProvider",
+              "detail": "Receives Google ID token",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "supabase",
+              "label": "Supabase Auth",
+              "detail": "App session + auth listener",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "app",
+              "target": "sdk",
+              "label": "1 \u00b7 native signIn()",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "sdk",
+              "target": "auth",
+              "label": "2 \u00b7 ID token, or cancel",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 790.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "auth",
+              "target": "supabase",
+              "label": "3 \u00b7 signInWithIdToken()",
+              "sourceSide": "left",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "confirm-account",
+        "title": "Feature \u00b7 Email sign-in and confirmation",
+        "need": "Existing email accounts still need password sign-in and a way to complete confirmation from an app link or one-time code.",
+        "decision": "Keep the email fallback inside AuthProvider so it shares Google\u2019s session restoration and guest-data attachment.",
+        "solution": "LoginScreen can reveal the email/password form alongside configured Google sign-in. signIn() uses Supabase signInWithPassword(); resendConfirmation() and confirmEmailCode() call resend and verifyOtp. AuthProvider also validates gymtime://auth/confirm links from initial URLs and Linking events before exchangeCodeForSession(). Auth changes run applySession() and await guest attachment. This branch removes RegisterScreen and AuthContext.signUp(); it does not expose the previous in-app email registration flow. Invalid links remain visible account issues with recovery.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 email fallback and code",
+            "path": "src/screens/LoginScreen.tsx",
+            "line": 44
+          },
+          {
+            "label": "Execution \u00b7 password sign-in",
+            "path": "src/context/AuthContext.tsx",
+            "line": 176
+          },
+          {
+            "label": "Execution \u00b7 confirmation link",
+            "path": "src/context/AuthContext.tsx",
+            "line": 122
+          },
+          {
+            "label": "Contract \u00b7 native callback",
             "path": "src/services/authRedirect.ts",
             "line": 1
           }
         ],
         "diagram": {
-          "title": "Confirm an account and apply its authenticated session",
+          "title": "Restore or confirm an existing email account",
           "nodes": [
             {
-              "id": "screens",
-              "label": "Register / login screens",
-              "detail": "Sign up, resend, code entry",
+              "id": "screen",
+              "label": "Email sign-in form",
+              "detail": "Password / confirmation code",
               "kind": "client",
               "x": 40,
               "y": 40
@@ -1459,15 +1580,15 @@
             {
               "id": "auth",
               "label": "AuthProvider",
-              "detail": "Shared auth lifecycle",
+              "detail": "Shared session lifecycle",
               "kind": "service",
               "x": 680,
               "y": 40
             },
             {
-              "id": "provider",
+              "id": "supabase",
               "label": "Supabase Auth",
-              "detail": "Sign-up / OTP / code exchange",
+              "detail": "Password / OTP / code exchange",
               "kind": "external",
               "x": 680,
               "y": 220
@@ -1475,7 +1596,7 @@
             {
               "id": "link",
               "label": "React Native Linking",
-              "detail": "Initial URL or URL event",
+              "detail": "Validated confirmation callback",
               "kind": "client",
               "x": 40,
               "y": 220
@@ -1484,9 +1605,9 @@
           "edges": [
             {
               "id": "e0",
-              "source": "screens",
+              "source": "screen",
               "target": "auth",
-              "label": "1 \u00b7 authentication action",
+              "label": "1 \u00b7 email authentication",
               "sourceSide": "right",
               "targetSide": "left",
               "labelPosition": {
@@ -1497,12 +1618,12 @@
             {
               "id": "e1",
               "source": "auth",
-              "target": "provider",
-              "label": "2 \u00b7 signUp / verifyOtp",
+              "target": "supabase",
+              "label": "2 \u00b7 signIn / verifyOtp",
               "sourceSide": "bottom",
               "targetSide": "top",
               "labelPosition": {
-                "x": 870.0,
+                "x": 790.0,
                 "y": 175.0
               }
             },
@@ -1510,11 +1631,11 @@
               "id": "e2",
               "source": "link",
               "target": "auth",
-              "label": "3 \u00b7 validate link + exchange",
+              "label": "3 \u00b7 validate and exchange",
               "sourceSide": "top",
               "targetSide": "bottom",
               "labelPosition": {
-                "x": 550.0,
+                "x": 470.0,
                 "y": 175.0
               }
             }
@@ -1567,7 +1688,7 @@
           {
             "label": "Persistence \u00b7 page and version transaction",
             "path": "src/database/catalogRepository.ts",
-            "line": 145
+            "line": 148
           },
           {
             "label": "Automatic trigger \u00b7 foreground Wi-Fi",
@@ -1704,7 +1825,7 @@
           {
             "label": "Caller \u00b7 serialized setting changes",
             "path": "src/screens/SettingsScreen.tsx",
-            "line": 99
+            "line": 104
           },
           {
             "label": "Execution \u00b7 local / remote settings",
@@ -1819,12 +1940,12 @@
           {
             "label": "Caller \u00b7 workout actions",
             "path": "src/screens/WorkoutSessionScreen.tsx",
-            "line": 67
+            "line": 71
           },
           {
             "label": "Orchestration \u00b7 finish and cleanup",
             "path": "src/hooks/useWorkoutSession.ts",
-            "line": 451
+            "line": 452
           },
           {
             "label": "Persistence \u00b7 session draft",
@@ -1839,7 +1960,7 @@
           {
             "label": "Local result \u00b7 completed snapshot",
             "path": "src/database/repositories/localWorkoutRepository.ts",
-            "line": 114
+            "line": 125
           }
         ],
         "diagram": {
@@ -1937,7 +2058,7 @@
         "title": "Feature \u00b7 Rest timers",
         "need": "Rest countdowns must remain correct after navigation or backgrounding, when interval callbacks may pause.",
         "decision": "Persist an absolute deadline and derive remaining time from the clock so delayed interval ticks do not accumulate countdown drift.",
-        "solution": "Completing a set calls getRestSecondsAfterSet(), choosing global settings when enabled or the exercise\u2019s set/exercise rest duration. startRestTimer() computes an end timestamp, saves it in workoutSessionStore and requests a rest notification. The one-second interval displays ceil((endAt \u2212 Date.now()) / 1000), clamped at zero. Rehydration, screen focus and AppState activation recalculate from that deadline. restartLastTimer() reuses the duration; finishing clears timer state. The interval drives foreground display, not reliable execution while the app is suspended.",
+        "solution": "Completing a set calls getRestSecondsAfterSet(), choosing global settings when enabled or the exercise\u2019s set/exercise rest duration. startRestTimer() computes an end timestamp, saves it in workoutSessionStore and requests a rest notification. The one-second interval displays ceil((endAt \u2212 Date.now()) / 1000), clamped at zero. Rehydration, screen focus and AppState activation recalculate from that deadline. restartLastTimer() reuses the duration; finishing clears timer state. The interval drives foreground display, not reliable execution while the app is suspended. RestTimerCard now animates a Reanimated progress bar from that same deadline and resets it on foreground activation.",
         "codeFiles": [
           {
             "label": "Caller \u00b7 completed set and timer actions",
@@ -1947,12 +2068,12 @@
           {
             "label": "Execution \u00b7 absolute deadline",
             "path": "src/hooks/useWorkoutSession.ts",
-            "line": 399
+            "line": 400
           },
           {
             "label": "Policy \u00b7 per-set / per-exercise duration",
             "path": "src/hooks/useWorkoutSession.ts",
-            "line": 551
+            "line": 552
           },
           {
             "label": "Persistence \u00b7 rest timer fields",
@@ -1962,7 +2083,12 @@
           {
             "label": "Consumer \u00b7 countdown controls",
             "path": "src/components/workout/RestTimerCard.tsx",
-            "line": 13
+            "line": 22
+          },
+          {
+            "label": "Consumer \u00b7 routine-list rest countdown",
+            "path": "src/screens/RoutinesScreen.tsx",
+            "line": 40
           }
         ],
         "diagram": {
@@ -2062,7 +2188,7 @@
           {
             "label": "Caller \u00b7 timer deadline",
             "path": "src/hooks/useWorkoutSession.ts",
-            "line": 418
+            "line": 419
           },
           {
             "label": "Execution \u00b7 permissions and versioned scheduling",
@@ -2172,7 +2298,7 @@
         "title": "Feature \u00b7 History and personal records",
         "need": "Completed workouts must be visible as history and exercise progress, including records stored on the device.",
         "decision": "Compose local and remote read models so the UI can show device-owned history without pretending it was uploaded to the cloud.",
-        "solution": "HistoryScreen and ProgressScreen refresh on focus. historyService reads SQLite history first; guests return that list, while accounts add Supabase completed sessions and sort the combined results. progressService derives local best sets from weight \u00d7 reps, merges them with account records by exercise ID and keeps the higher volume. Exercise progress points combine available local and remote sets in date order. These are read-time combinations, not a synchronization protocol; remote query failures surface as screen errors. Saved workout name snapshots preserve the meaning of earlier sessions.",
+        "solution": "HistoryScreen and ProgressScreen refresh on focus. historyService reads SQLite history first; guests return that list, while accounts add Supabase completed sessions and sort the combined results. progressService derives local best sets from weight \u00d7 reps, merges them with account records by exercise ID and keeps the higher volume. Exercise progress points combine available local and remote sets in date order. These are read-time combinations, not a synchronization protocol; remote query failures surface as screen errors. Saved workout name snapshots preserve the meaning of earlier sessions. RoutineOverview also shows the latest completed session date via getLastRoutineWorkout(), preferring the newer local or remote date.",
         "codeFiles": [
           {
             "label": "Caller \u00b7 focus refresh for history",
@@ -2187,12 +2313,17 @@
           {
             "label": "Execution \u00b7 combined history",
             "path": "src/services/historyService.ts",
-            "line": 10
+            "line": 11
           },
           {
             "label": "Execution \u00b7 merge best local / remote sets",
             "path": "src/services/progressService.ts",
-            "line": 38
+            "line": 45
+          },
+          {
+            "label": "Read model \u00b7 latest routine workout",
+            "path": "src/services/historyService.ts",
+            "line": 100
           }
         ],
         "diagram": {
@@ -2418,12 +2549,12 @@
           {
             "label": "Entry \u00b7 Jest command",
             "path": "package.json",
-            "line": 58
+            "line": 60
           },
           {
             "label": "Execution \u00b7 migrations and repository tests",
             "path": "tests/routines/routineSave.integration.test.ts",
-            "line": 21
+            "line": 22
           },
           {
             "label": "Adapter \u00b7 synchronous Node SQLite behind Async API",
@@ -2433,16 +2564,26 @@
           {
             "label": "Coverage \u00b7 guest attachment",
             "path": "tests/guest/guestData.integration.test.ts",
-            "line": 27
+            "line": 31
           },
           {
             "label": "Delivery \u00b7 production profile",
             "path": "eas.json",
             "line": 14
+          },
+          {
+            "label": "Coverage \u00b7 media model fallback",
+            "path": "tests/catalog/exerciseMedia.test.ts",
+            "line": 1
+          },
+          {
+            "label": "Coverage \u00b7 decimal inputs",
+            "path": "tests/workouts/numberInput.test.ts",
+            "line": 1
           }
         ],
         "need": "Persistence needs regression tests before a native release, but a Node test result must not be mistaken for proof of device behavior or a published store release.",
-        "solution": "Run npm test -- --runInBand tests/routines/routineSave.integration.test.ts tests/guest/guestData.integration.test.ts to exercise local saves, rollback/version checks and account attachment. Each suite creates an in-memory SQLite adapter, runs the real migrations and injects that database into repositories. The adapter uses node:sqlite DatabaseSync behind Promise-returning Async-shaped methods: deterministic SQL tests do not reproduce Expo native scheduling or device performance. Separately, eas build --platform android --profile production selects eas.json\u2019s production environment and automatic version increment. Verify the native build on a device; EAS build configuration alone does not prove store approval.",
+        "solution": "Run npm test -- --runInBand tests/routines/routineSave.integration.test.ts tests/guest/guestData.integration.test.ts to exercise local saves, rollback/version checks and account attachment. Each suite creates an in-memory SQLite adapter, runs the real migrations and injects that database into repositories. The adapter uses node:sqlite DatabaseSync behind Promise-returning Async-shaped methods: deterministic SQL tests do not reproduce Expo native scheduling or device performance. The branch adds cover persistence, media fallback and decimal-input regression suites. Separately, eas build --platform android --profile production selects eas.json\u2019s production environment and automatic version increment. Verify the native build on a device; EAS build configuration alone does not prove store approval.",
         "diagram": {
           "title": "Test the persistence contract, then prepare Android delivery",
           "nodes": [
@@ -2539,6 +2680,520 @@
           ]
         },
         "decision": "Test SQL invariants with an in-memory adapter, then verify native behavior separately because the two execution environments differ."
+      }
+    ],
+    "relatedJourneySlugs": ["peak-progress-polish"]
+  },
+  {
+    "slug": "peak-progress-polish",
+    "title": "PeakProgress \u00b7 Media and workout polish",
+    "kind": "project",
+    "summary": "Apply body-based media selection, routine covers, record resets and gesture-safe set editing in Gym Time.",
+    "outcome": "Trace the personalization and editor features added in feat/workout-routine-polish, building on the main PeakProgress walkthrough.",
+    "context": "Companion to Building PeakProgress. Both readings use the same pinned feat/workout-routine-polish revision; source presence does not assert that provider configuration or SQL migrations have been deployed.",
+    "technologies": ["React Native", "Expo", "SQLite", "Supabase", "TypeScript"],
+    "topicIds": ["react", "typescript", "postgresql"],
+    "repository": {
+      "name": "LeandroCadena/PeakProgress",
+      "revision": "fe063d0d1839e97df71ecd2ae0d1c76a66515540"
+    },
+    "relatedJourneySlugs": ["peak-progress"],
+    "references": [],
+    "steps": [
+      {
+        "id": "body-profile-and-media",
+        "title": "Feature \u00b7 Body profile and exercise media",
+        "need": "Exercise cards should follow a selected male/female model while still displaying usable media when a variant is missing.",
+        "decision": "Persist the model preference per local user and resolve media through one fallback policy so screens remain consistent.",
+        "solution": "BodyProfileScreen validates optional age, height and weight before BodyProfileProvider saves SQLite preferences. Settings chooses male, female or system; system derives the model from body gender, not the OS theme. The provider guards state by user ID. getExerciseMedia() selects available female images/animation or falls back to the existing male media. getExerciseMediaAssets() supplies a bundled squat pilot; most remote assets still require connectivity. Schema v14 and catalogRepository distribute the new URL columns. These preferences remain device-local and are reassigned by guest attachment, not automatically uploaded.",
+        "codeFiles": [
+          {
+            "label": "Entry \u00b7 provider inside authenticated context",
+            "path": "App.tsx",
+            "line": 35
+          },
+          {
+            "label": "Caller \u00b7 optional profile validation",
+            "path": "src/screens/BodyProfileScreen.tsx",
+            "line": 37
+          },
+          {
+            "label": "State \u00b7 model preference per user",
+            "path": "src/context/BodyProfileContext.tsx",
+            "line": 31
+          },
+          {
+            "label": "Policy \u00b7 media fallback",
+            "path": "src/utils/exerciseMedia.ts",
+            "line": 14
+          },
+          {
+            "label": "Offline pilot \u00b7 bundled media",
+            "path": "src/components/exercise/exerciseMediaAssets.ts",
+            "line": 27
+          },
+          {
+            "label": "Persistence \u00b7 catalog variant columns",
+            "path": "src/database/migrations.ts",
+            "line": 403
+          }
+        ],
+        "diagram": {
+          "title": "Resolve exercise media from a user-scoped model preference",
+          "nodes": [
+            {
+              "id": "form",
+              "label": "Body / model settings",
+              "detail": "Optional profile + override",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "provider",
+              "label": "BodyProfileProvider",
+              "detail": "User ID guard / model policy",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "db",
+              "label": "SQLite preferences",
+              "detail": "bodyProfile / exerciseModel",
+              "kind": "database",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "media",
+              "label": "Exercise media resolver",
+              "detail": "Variant, fallback, bundled pilot",
+              "kind": "service",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "form",
+              "target": "provider",
+              "label": "1 \u00b7 saveBody / setPreference",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "provider",
+              "target": "db",
+              "label": "2 \u00b7 persist preference",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 790.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "provider",
+              "target": "media",
+              "label": "3 \u00b7 supply resolved model",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 470.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "React",
+            "topicId": "react"
+          },
+          {
+            "name": "SQLite"
+          },
+          {
+            "name": "Supabase Storage"
+          }
+        ]
+      },
+      {
+        "id": "routine-covers-and-overview",
+        "title": "Feature \u00b7 Routine covers and overview",
+        "need": "Routine lists and active sessions need a recognizable cover, muscle summary and latest completed workout date.",
+        "decision": "Store a validated cover key in the routine snapshot so personalization follows the same save, retry and conflict rules as the routine.",
+        "solution": "RoutineCoverPicker selects a typed RoutineCover; routineEditorStore marks the draft dirty and useRoutineDetail includes it in the saved snapshot. SQLite v13 stores cover_key and the pending payload carries cover. The worker validates it; the SQL wrapper calls the existing v1 RPC and updates cover_key only when its result is applied, preserving replay behavior. RoutineOverview resolves local male/female artwork, gathers muscle names with Promise.allSettled and reads getLastRoutineWorkout() on focus. The latter compares local and remote completion dates and can fall back to a local date if the remote query fails.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 cover selection",
+            "path": "src/components/routine/RoutineCoverPicker.tsx",
+            "line": 38
+          },
+          {
+            "label": "Draft \u00b7 dirty-state tracking",
+            "path": "src/store/routineEditorStore.ts",
+            "line": 150
+          },
+          {
+            "label": "Persistence \u00b7 local cover migration",
+            "path": "src/database/migrations.ts",
+            "line": 399
+          },
+          {
+            "label": "Server \u00b7 wrapper retains v1 checks",
+            "path": "supabase/migrations/20261115003100_more_routine_cover_combinations.sql",
+            "line": 8
+          },
+          {
+            "label": "Consumer \u00b7 muscles and date",
+            "path": "src/components/routine/RoutineOverview.tsx",
+            "line": 26
+          },
+          {
+            "label": "Read model \u00b7 latest completion",
+            "path": "src/services/historyService.ts",
+            "line": 100
+          }
+        ],
+        "diagram": {
+          "title": "Save a routine cover through the existing synchronization contract",
+          "nodes": [
+            {
+              "id": "picker",
+              "label": "Cover picker + editor",
+              "detail": "Typed key / dirty snapshot",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "local",
+              "label": "SQLite routine + queue",
+              "detail": "cover_key + upload payload",
+              "kind": "database",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "worker",
+              "label": "Routine sync worker",
+              "detail": "Validate cover in stored payload",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "rpc",
+              "label": "PostgreSQL RPC wrapper",
+              "detail": "v1 checks + applied-only cover",
+              "kind": "external",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "picker",
+              "target": "local",
+              "label": "1 \u00b7 atomic local save",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "worker",
+              "target": "local",
+              "label": "2 \u00b7 claim stored operation",
+              "sourceSide": "top",
+              "targetSide": "bottom",
+              "labelPosition": {
+                "x": 790.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "worker",
+              "target": "rpc",
+              "label": "3 \u00b7 apply stable operation",
+              "sourceSide": "left",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "Zustand"
+          },
+          {
+            "name": "SQLite"
+          },
+          {
+            "name": "PostgreSQL",
+            "topicId": "postgresql"
+          }
+        ]
+      },
+      {
+        "id": "reset-personal-records",
+        "title": "Feature \u00b7 Reset personal records",
+        "need": "Resetting an exercise record should clear its benchmark without deleting workout history or immediately rebuilding the old best set.",
+        "decision": "Keep a local cutoff timestamp and filter earlier sets so historical workouts remain intact while future sets can establish a new record.",
+        "solution": "RoutineDetailScreen and WorkoutSessionScreen open useResetPersonalRecord\u2019s confirmation dialog. confirm() awaits resetPersonalRecord(); account users first delete their Supabase record under the user/exercise filter and DELETE RLS policy, then all users persist recordResets in SQLite preferences. Local best-set calculation ignores entries at or before the cutoff, using record_at when present; completing a new set stamps that field. The hook clears matching active-store records and candidates. Guest attachment merges reset maps by latest timestamp. Remote deletion and local cutoff persistence are separate operations, so a failure can leave partial work requiring retry.",
+        "codeFiles": [
+          {
+            "label": "Caller \u00b7 confirmation and active-store cleanup",
+            "path": "src/hooks/useResetPersonalRecord.ts",
+            "line": 9
+          },
+          {
+            "label": "Execution \u00b7 remote delete then local cutoff",
+            "path": "src/services/progressService.ts",
+            "line": 164
+          },
+          {
+            "label": "Filter \u00b7 exclude older local sets",
+            "path": "src/services/progressService.ts",
+            "line": 11
+          },
+          {
+            "label": "Security \u00b7 owner-only record delete",
+            "path": "supabase/migrations/20261115003000_exercise_media_and_pr_reset.sql",
+            "line": 10
+          },
+          {
+            "label": "Ownership \u00b7 latest reset timestamp merge",
+            "path": "src/database/guestAccount.ts",
+            "line": 36
+          }
+        ],
+        "diagram": {
+          "title": "Reset a benchmark while preserving historical workout sets",
+          "nodes": [
+            {
+              "id": "dialog",
+              "label": "Exercise reset dialog",
+              "detail": "Explicit user confirmation",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "hook",
+              "label": "Reset hook / service",
+              "detail": "Clear active record candidates",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "remote",
+              "label": "Supabase records",
+              "detail": "Account-only scoped delete",
+              "kind": "external",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "local",
+              "label": "SQLite reset preferences",
+              "detail": "Cutoff for local best-set reads",
+              "kind": "database",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "dialog",
+              "target": "hook",
+              "label": "1 \u00b7 confirm reset",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "hook",
+              "target": "remote",
+              "label": "2 \u00b7 account: delete record",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 790.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "hook",
+              "target": "local",
+              "label": "3 \u00b7 persist cutoff after delete",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 470.0,
+                "y": 175.0
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "React",
+            "topicId": "react"
+          },
+          {
+            "name": "SQLite"
+          },
+          {
+            "name": "PostgreSQL / RLS",
+            "topicId": "postgresql"
+          }
+        ]
+      },
+      {
+        "id": "gesture-safe-set-editing",
+        "title": "Feature \u00b7 Set editing and swipe gestures",
+        "need": "Weight fields, row deletion and rest progress must remain usable while a workout list supports scrolling and dragging.",
+        "decision": "Separate numeric normalization, input focus and gesture state so editing a value does not accidentally activate row gestures.",
+        "solution": "SetInput places a gesture-handler Pressable over a pointer-disabled input wrapper and focuses the TextInput through a ref. sanitizeWeightInput accepts comma/period decimals and normalizes them to one dot; reps keep integer normalization. SwipeableCard wraps the full row, rejects vertical motion, tracks whether horizontal swiping actually activated and finalizes from the successful or starting position; dragging disables it. RestTimerCard animates a Reanimated shared value from the stored deadline and recomputes on foreground activation. These are UI execution paths; they do not make the existing remote completion calls transactional.",
+        "codeFiles": [
+          {
+            "label": "Focus \u00b7 tap-to-edit wrapper",
+            "path": "src/components/common/SetInput.tsx",
+            "line": 9
+          },
+          {
+            "label": "Normalization \u00b7 decimal weights",
+            "path": "src/utils/numberInput.ts",
+            "line": 13
+          },
+          {
+            "label": "Gestures \u00b7 full row and finalization",
+            "path": "src/components/common/SwipeableCard.tsx",
+            "line": 46
+          },
+          {
+            "label": "Timer \u00b7 deadline-driven animation",
+            "path": "src/components/workout/RestTimerCard.tsx",
+            "line": 22
+          },
+          {
+            "label": "Regression \u00b7 decimal cases",
+            "path": "tests/workouts/numberInput.test.ts",
+            "line": 1
+          }
+        ],
+        "diagram": {
+          "title": "Route set taps and swipes to distinct editor actions",
+          "nodes": [
+            {
+              "id": "row",
+              "label": "Workout / routine set row",
+              "detail": "Tap input or swipe horizontally",
+              "kind": "client",
+              "x": 40,
+              "y": 40
+            },
+            {
+              "id": "gesture",
+              "label": "Input / gesture handlers",
+              "detail": "Focus ref or finalize swipe",
+              "kind": "service",
+              "x": 680,
+              "y": 40
+            },
+            {
+              "id": "store",
+              "label": "Editor / session state",
+              "detail": "Normalized values and actions",
+              "kind": "service",
+              "x": 680,
+              "y": 220
+            },
+            {
+              "id": "timer",
+              "label": "Rest progress display",
+              "detail": "Deadline-driven shared value",
+              "kind": "client",
+              "x": 40,
+              "y": 220
+            }
+          ],
+          "edges": [
+            {
+              "id": "e0",
+              "source": "row",
+              "target": "gesture",
+              "label": "1 \u00b7 tap / pan event",
+              "sourceSide": "right",
+              "targetSide": "left",
+              "labelPosition": {
+                "x": 480,
+                "y": 66
+              }
+            },
+            {
+              "id": "e1",
+              "source": "gesture",
+              "target": "store",
+              "label": "2 \u00b7 update or request delete",
+              "sourceSide": "bottom",
+              "targetSide": "top",
+              "labelPosition": {
+                "x": 790.0,
+                "y": 175.0
+              }
+            },
+            {
+              "id": "e2",
+              "source": "store",
+              "target": "timer",
+              "label": "3 \u00b7 display saved rest deadline",
+              "sourceSide": "left",
+              "targetSide": "right",
+              "labelPosition": {
+                "x": 480,
+                "y": 246
+              }
+            }
+          ]
+        },
+        "technologies": [
+          {
+            "name": "React Native Gesture Handler"
+          },
+          {
+            "name": "Reanimated"
+          },
+          {
+            "name": "TypeScript",
+            "topicId": "typescript"
+          }
+        ]
       }
     ]
   },

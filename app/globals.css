@@ -1010,3 +1010,15 @@ html {
   padding-left: 14px;
   color: #e4e4e7;
 }
+
+.journey-related {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.journey-related a {
+  color: var(--journey-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
