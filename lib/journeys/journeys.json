@@ -1534,6 +1534,29 @@
                 "x": 480,
                 "y": 246
               }
+            },
+            {
+              "id": "session-result",
+              "source": "supabase",
+              "target": "auth",
+              "label": "4 \u00b7 app session + auth event",
+              "sourceSide": "bottom",
+              "targetSide": "bottom",
+              "via": [
+                {
+                  "x": 160,
+                  "y": 340
+                },
+                {
+                  "x": 800,
+                  "y": 340
+                }
+              ],
+              "labelPosition": {
+                "x": 480,
+                "y": 330
+              },
+              "style": "response"
             }
           ]
         }
