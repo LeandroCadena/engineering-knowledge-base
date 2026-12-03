@@ -2,7 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JourneyTimeline } from '@/components/journeys/journey-timeline';
-import { getJourney, journeys, journeyKindLabels, journeyMinutes } from '@/lib/journeys';
+import {
+  getJourney,
+  journeys,
+  journeyKindLabels,
+  journeyMinutes,
+  journeyHref,
+} from '@/lib/journeys';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -50,6 +56,18 @@ export default async function JourneyPage({ params }: Props) {
           </a>
         )}
       </header>
+      {journey.relatedJourneySlugs && (
+        <nav className="journey-related" aria-label="Related walkthroughs">
+          {journey.relatedJourneySlugs.map((slug) => {
+            const related = getJourney(slug);
+            return related ? (
+              <Link key={slug} href={journeyHref(related)}>
+                Related walkthrough · {related.title}
+              </Link>
+            ) : null;
+          })}
+        </nav>
+      )}
       <details className="journey-contents">
         <summary>Milestones in this journey</summary>
         <nav aria-label="Milestones">

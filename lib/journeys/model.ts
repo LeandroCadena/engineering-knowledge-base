@@ -43,6 +43,7 @@ export type Journey = {
   topicIds: string[];
   repository?: { name: string; revision: string };
   references: { label: string; url: string }[];
+  relatedJourneySlugs?: string[];
   steps: JourneyStep[];
 };
 

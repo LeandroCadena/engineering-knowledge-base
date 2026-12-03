@@ -71,10 +71,10 @@ test('global search finds a renamed project and implementation details as journe
   const entries = journeySearchEntries(journeys);
   const peak = journeys.find((journey) => journey.slug === 'peak-progress');
   const result = searchCatalog(entries, 'Gym Time');
-  assert.equal(result.length, 1);
+  assert(result.some((item) => item.href === '/journeys/peak-progress-polish'));
   assert.equal(result[0].href, journeyHref(peak));
   assert.equal(result[0].part, 'Journey');
-  assert.equal(searchCatalog(entries, 'PKCE')[0].href, '/journeys/oauth-ecommerce');
+  assert(searchCatalog(entries, 'PKCE').some((item) => item.href === '/journeys/oauth-ecommerce'));
   assert.equal(searchCatalog(entries, 'unmatched-term').length, 0);
 });
 
@@ -178,4 +178,37 @@ test('project walkthrough includes user-facing features, not only storage and sy
     searchCatalog(journeySearchEntries(journeys), 'deadline')[0].href,
     journeyHref(project),
   );
+});
+
+test('current PeakProgress readings share a pinned branch revision and expose related coverage', () => {
+  const core = journeys.find((journey) => journey.slug === 'peak-progress');
+  const polish = journeys.find((journey) => journey.slug === 'peak-progress-polish');
+  assert.equal(core.repository.revision, polish.repository.revision);
+  assert.notEqual(core.repository.revision, 'bb570bac995bc057fb783abb772dd518c693a5b2');
+  assert(core.relatedJourneySlugs.includes(polish.slug));
+  assert(polish.relatedJourneySlugs.includes(core.slug));
+  for (const journey of journeys)
+    for (const slug of journey.relatedJourneySlugs ?? []) {
+      assert(journeys.some((item) => item.slug === slug));
+      assert.notEqual(slug, journey.slug);
+    }
+  const google = core.steps.find((step) => step.id === 'google-sign-in');
+  assert(google.technologies.some((technology) => technology.topicId === 'oauth-2'));
+  assert.match(google.solution, /signInWithIdToken/);
+  assert.match(google.solution, /Cancellation/);
+  assert(google.codeFiles.some((file) => file.path === 'src/services/googleSignIn.ts'));
+  for (const journey of [core, polish])
+    for (const step of journey.steps)
+      for (const file of step.codeFiles) {
+        assert.notEqual(file.path, 'src/screens/RegisterScreen.tsx');
+        assert(file.line > 0);
+      }
+  for (const id of [
+    'body-profile-and-media',
+    'routine-covers-and-overview',
+    'reset-personal-records',
+    'gesture-safe-set-editing',
+  ]) {
+    assert(polish.steps.some((step) => step.id === id));
+  }
 });
